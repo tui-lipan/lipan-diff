@@ -1,6 +1,7 @@
 mod cases;
 mod editing;
 mod engines;
+mod fragmented;
 
 use engines::{ENGINES, verify, visit};
 use lipan_diff::{Change, Document};
@@ -65,6 +66,9 @@ fn main() {
         )
     };
     match args.as_slice() {
+        [flag, case, count] if flag == "--fragmented" => {
+            return fragmented::run(case, count.parse().unwrap());
+        }
         [flag, case, engine] if flag == "--editing" => return editing::run(case, engine),
         [cmd, dir] if cmd == "--export" => {
             let path = std::path::Path::new(dir);
@@ -78,7 +82,7 @@ fn main() {
         [flag, engine, a, b] if flag == "--engine" => return files(a, b, &[engine]),
         [] => (),
         _ => panic!(
-            "expected [--engine NAME] OLD NEW, --editing CASE ENGINE, --export NEW_DIR, or no arguments"
+            "expected [--engine NAME] OLD NEW, --editing CASE ENGINE, --fragmented CASE COUNT, --export NEW_DIR, or no arguments"
         ),
     }
     cases::run(|name, a, b| sample(name, a, b, &ENGINES));

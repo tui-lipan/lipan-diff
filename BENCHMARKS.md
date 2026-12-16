@@ -49,9 +49,32 @@ median nanoseconds per step and aggregate changed lines. Initialization
 reports indexed rows instead. Rebuild with `--features stats_alloc` for
 heap counts. See the [protocol](docs/performance/2026-12-16-editing.md#reproduction)
 for process rotation and measurement boundaries. For the control, use
-a worktree at `d9711d9`, copy the new benchmark main and editing module
-into it and replace the unavailable `range` and `joined` match arm with
+a worktree at `d9711d9`, copy `benchmarks/src/main.rs` and
+`benchmarks/src/editing.rs` from `b6d454c` into it and replace the
+unavailable `range` and `joined` match arm with
 `unreachable!()`. Only run `snapshot` and `init` on that build.
+
+## Long editing sessions
+
+The [piece tree study](docs/performance/2026-12-16-piece-tree.md)
+measures the cost of revisiting scattered changes. Build the release
+binary as above. Pick an available CPU in place of 11.
+
+```bash
+for count in 8 128 1024 4096; do
+  for case in rewrite resize newline save viewport; do
+    taskset -c 11 "$bin" --fragmented "$case" "$count"
+  done
+done
+```
+
+The columns are workload, outstanding changes, nanoseconds to apply the
+initial changes, median nanoseconds per step and final index bytes.
+With `--features stats_alloc`, the additional heap row gives live bytes
+after setup, allocations, reallocations and bytes requested during one
+warm 128-step batch. Use separate builds for timing and allocation counts.
+See the [protocol](docs/performance/2026-12-16-piece-tree.md#reproduction)
+for the baseline and validation.
 
 ## Compare with Git
 
