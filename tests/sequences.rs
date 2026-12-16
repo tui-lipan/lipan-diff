@@ -109,3 +109,21 @@ fn borrowed_token_streams_keep_line_endings_and_order() {
         assert_eq!(source, expected);
     }
 }
+
+#[test]
+fn unique_section_markers_survive_distant_reordering() {
+    let x: Vec<_> = (0..160).collect();
+    let y: Vec<_> = (160..320).collect();
+    let body: Vec<_> = (320..960).collect();
+    let divider = [1000];
+    let a = [&x[..], &body, &y, &divider, &x, &body, &y].concat();
+    let b = [&y[..], &body, &x, &divider, &y, &body, &x].concat();
+    let changes = edits(&a, &b);
+    verify(&a, &b, &changes);
+    let pivot = a.iter().position(|v| *v == 1000).unwrap();
+    assert!(
+        changes
+            .iter()
+            .all(|e| !e.old.contains(&pivot) && !e.new.contains(&pivot))
+    );
+}

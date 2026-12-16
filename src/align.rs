@@ -4,7 +4,7 @@ use crate::Edit;
 use std::collections::HashMap;
 use std::hash::Hash;
 
-const RADIUS: usize = 192;
+const MAX_RADIUS: usize = 512;
 const MAX_DEPTH: u32 = 24;
 
 pub(crate) fn run<T: Eq + Hash>(a: &[T], b: &[T], exact: bool, mut emit: impl FnMut(Edit)) {
@@ -69,6 +69,8 @@ impl<F: FnMut(Edit)> Solver<F> {
                     });
                     return;
                 }
+            } else if a.len() > 64 && a.iter().all(|v| v == &a[0]) && !b.contains(&a[0]) {
+                // A homogeneous region can be ruled out in one pass.
             } else if depth < MAX_DEPTH
                 && let Some((i, j)) = midpoint(a, b, &mut self.fronts)
             {
@@ -119,10 +121,13 @@ fn midpoint<T: Eq>(a: &[T], b: &[T], storage: &mut Vec<isize>) -> Option<(usize,
     let n = a.len() as isize;
     let m = b.len() as isize;
     let delta = n - m;
-    if delta.unsigned_abs() > 2 * RADIUS {
+    // Grow the wavefront on longer files to avoid indexing thousands
+    // of unchanged rows for a few hundred scattered changes.
+    let budget = (a.len().min(b.len()) / 64).clamp(128, MAX_RADIUS);
+    if delta.unsigned_abs() > 2 * budget {
         return None;
     }
-    let radius = RADIUS.min((a.len() + b.len()).div_ceil(2)) as isize;
+    let radius = budget.min((a.len() + b.len()).div_ceil(2)) as isize;
     let center = radius + 1;
     let width = (2 * center + 1) as usize;
     storage.resize(2 * width, -1);

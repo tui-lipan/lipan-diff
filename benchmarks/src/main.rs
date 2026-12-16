@@ -1,6 +1,7 @@
-use lipan_diff::{Change, compare, lines};
+use lipan_diff::{Change, Document, compare_lines};
 use similar::{ChangeTag, TextDiff};
 use std::hint::black_box;
+use std::sync::Arc;
 use std::time::Instant;
 
 #[cfg(feature = "stats_alloc")]
@@ -36,7 +37,7 @@ fn sample(name: &str, a: &str, b: &str) {
     println!("{name}: {} -> {} bytes", a.len(), b.len());
     measure("lipan-diff", || {
         let mut count = 0;
-        compare(&lines(a), &lines(b), |kind, text| {
+        compare_lines(a, b, |kind, text| {
             black_box(text);
             count += usize::from(kind != Change::Equal);
         });
@@ -72,6 +73,21 @@ fn main() {
         &base,
         &base.replace("item_10000 ", "fixed_10000 "),
     );
+    let baseline: Arc<str> = Arc::from(base.as_str());
+    let edit: Arc<str> = base.replace("item_10000 ", "fixed_10000 ").into();
+    let mut doc = Document::new(baseline.clone(), baseline.clone());
+    let mut changed = false;
+    measure("lipan-diff update", || {
+        changed = !changed;
+        let source = if changed {
+            edit.clone()
+        } else {
+            baseline.clone()
+        };
+        black_box(doc.update(source));
+        black_box(doc.edits()).len()
+    });
+    println!("{} index bytes", doc.index_bytes());
     sample("200 separated edits", &base, &sparse);
     sample("all changed", &"old\n".repeat(4096), &"new\n".repeat(4096));
 }
@@ -126,7 +142,7 @@ mod tests {
         ] {
             for new in ["x\na", "\r\n", "🚀\r", "🇳🇱\n", "\r\r\r", ""] {
                 let mut ours = (String::new(), String::new());
-                compare(&lines(old), &lines(new), |k, t| {
+                compare_lines(old, new, |k, t| {
                     if k != Change::Insert {
                         ours.0.push_str(t)
                     }

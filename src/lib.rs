@@ -6,7 +6,7 @@ mod align;
 mod text;
 use std::hash::Hash;
 use std::ops::Range;
-pub use text::{compare, lines, words};
+pub use text::{compare, compare_lines, lines, words};
 
 /// A contiguous replacement. Empty left or right ranges indicate insertion or
 /// deletion. Offsets are zero-based and half-open, in the units of the caller.
@@ -50,3 +50,6 @@ mod inline;
 mod patch;
 pub use inline::{Granularity, TokenError, inline, inline_tokens};
 pub use patch::{InvalidLabel, Unified};
+
+mod document;
+pub use document::Document;

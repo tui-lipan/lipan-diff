@@ -43,6 +43,33 @@ repeated input it may choose a longer alignment to limit work. Use
 `minimal_edits` for a shortest insertion and deletion script when quadratic
 time is acceptable. Both modes use linear auxiliary space.
 
+For large files, `compare_lines(old, new, callback)` visits the shared
+prefix and suffix directly. The callback receives the same `Change` values
+and line slices as `compare` with pre-split lines.
+
+## Maintain a working copy
+
+```rust
+use lipan_diff::Document;
+use std::sync::Arc;
+
+let base: Arc<str> = "red\ngreen\nblue\n".into();
+let mut doc = Document::new(base.clone(), base);
+let refresh = doc.update("red\nyellow\nblue\n");
+assert_eq!(doc.edits()[0].old, 1..2);
+assert_eq!(doc.new_line(1), Some("yellow\n"));
+assert!(refresh.new.contains(&1));
+```
+
+Pass an existing `Arc<str>` for each snapshot to share input storage.
+`update` returns the old and new **working copy** intervals to refresh,
+including local context. `edits()` always compares the **baseline** to the
+current text. The index maintains line offsets and re-aligns affected
+change blocks. Comparing snapshots and shifting offsets can still take
+linear time. Distant alignments remain stable across edits, so a sequence
+of edits can align repeated text differently from a fresh comparison.
+Call `rebuild` to discard those historical choices.
+
 ## Highlight changes within lines
 
 ```rust
@@ -81,6 +108,9 @@ Format the patch with `write!` to stream it into a file. Unified patches split
 on LF, keep CR bytes and mark missing final newlines. Header labels are
 verbatim display names. Use trusted paths when applying generated patches.
 For context-free patches Git needs `git apply --unidiff-zero`.
+
+See [benchmark results](https://github.com/tui-lipan/lipan-diff/blob/main/BENCHMARKS.md)
+for full comparisons, incremental updates and allocation measurements.
 
 ## License
 
