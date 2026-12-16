@@ -7,6 +7,12 @@ use std::{
 };
 use tree::Tree;
 
+// Keep slack for typing and undo. Reclaim only a large allocation that
+// now holds a small fraction of its original content.
+fn oversized(capacity: usize, used: usize) -> bool {
+    capacity >= 64 * 1024 && used <= capacity / 8
+}
+
 #[derive(Clone, Debug)]
 struct Span {
     data: Arc<Snapshot>,
@@ -28,11 +34,35 @@ impl Span {
         Self { data, rows, bytes }
     }
 
-    fn slice(&self, rows: Range<usize>) -> Self {
-        Self::new(
+    // Tiny survivors of a large paste otherwise pin the whole string
+    // and every line offset. Never copy slices from the shared baseline.
+    fn compact(self) -> Self {
+        if let Source::Local(source) = &self.data.source
+            && oversized(source.len(), self.bytes)
+        {
+            let start = self.data.starts[self.rows.start];
+            let source = Source::Local(self.text().to_owned());
+            let starts = self.data.starts[self.rows.start..=self.rows.end]
+                .iter()
+                .map(|pos| pos - start)
+                .collect();
+            Self {
+                data: Arc::new(Snapshot { source, starts }),
+                rows: 0..self.rows.len(),
+                bytes: self.bytes,
+            }
+        } else {
+            self
+        }
+    }
+
+    fn slice(&self, rows: Range<usize>, removing: bool) -> Self {
+        let span = Self::new(
             self.data.clone(),
             self.rows.start + rows.start..self.rows.start + rows.end,
-        )
+        );
+        // A pure insertion can be undone by rejoining the shared slices.
+        if removing { span.compact() } else { span }
     }
 
     fn edit(&mut self, range: Range<usize>, text: &str) -> Option<bool> {
@@ -76,6 +106,9 @@ impl Span {
             _ => return None,
         }
         line.replace_range(range, text);
+        if oversized(line.capacity(), line.len()) {
+            line.shrink_to_fit();
+        }
         data.starts[self.rows.end] = line.len();
         self.bytes = line.len();
         Some(true)
@@ -211,12 +244,30 @@ impl Pieces {
             return Ok(None);
         }
         let new_end = first + (to - from);
-        let insert = (from < to).then(|| Span::new(Arc::new(next), from..to));
+        let insert = (from < to).then(|| Span::new(Arc::new(next), from..to).compact());
         self.joined.take();
         self.tree.splice(first..end, insert);
         Ok(Some(Edit {
             old: first..end,
             new: first..new_end,
         }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn large_owned_line_releases_capacity_after_shrinking() {
+        let line = format!("a{}終\r\n", "x".repeat(262144));
+        let data = Arc::new(Snapshot::new(Source::Local(line)));
+        let mut span = Span::new(data, 0..1);
+        assert_eq!(span.edit(1..262145, "β"), Some(true));
+        assert_eq!(span.text(), "aβ終\r\n");
+        let Source::Local(line) = &span.data.source else {
+            unreachable!()
+        };
+        assert!(!oversized(line.capacity(), line.len()));
     }
 }

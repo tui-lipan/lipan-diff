@@ -111,7 +111,10 @@ Range edits share unchanged text and line indices. A balanced piece tree
 tracks byte and line counts, so resizing a row leaves later pieces in
 place. Read visible rows with `new_line`. The first `current()` after an
 edit may join and cache the entire string. Switching back to a complete
-snapshot with `update` can also rebuild the line index.
+snapshot with `update` can also rebuild the line index. After large
+deletions the document can copy small surviving pieces into smaller
+buffers and release spare capacity in an edited row. Existing clones
+keep their original snapshots.
 
 For a viewport, use `edits_in(start..end)` to stream whole edits touching
 those working rows. A deletion belongs to the position where its rows

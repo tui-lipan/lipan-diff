@@ -407,3 +407,40 @@ fn single_replacement_and_undo_preserve_context_in_both_update_modes() {
         }
     }
 }
+
+#[test]
+fn tiny_paste_survivors_release_the_large_line_index_and_preserve_clones() {
+    let head = "π\r\n";
+    let tail = "終\rlast";
+    let paste = format!("{head}{}{tail}", "middle\n".repeat(32768));
+    let mut doc = Document::new("", "");
+    doc.replace_range(0..0, &paste).unwrap();
+    let prior = doc.clone();
+    doc.replace_range(head.len()..paste.len() - tail.len(), "")
+        .unwrap();
+    assert_eq!(doc.current(), "π\r\n終\rlast");
+    assert_eq!(prior.current(), paste);
+    assert!(doc.index_bytes() < 4096);
+    check(&doc);
+    doc.replace_range(head.len()..head.len() + 3, "new")
+        .unwrap();
+    assert_eq!(doc.current(), "π\r\nnew\rlast");
+    check(&doc);
+    check(&prior);
+}
+
+#[test]
+fn temporary_edits_inside_a_large_paste_keep_the_original_slices_joinable() {
+    let paste = "row\r\n".repeat(32768);
+    let mut doc = Document::new("", "");
+    doc.replace_range(0..0, &paste).unwrap();
+    let initial = doc.index_bytes();
+    for row in 1..128 {
+        let offset = row * 5;
+        doc.replace_range(offset..offset, "a\n").unwrap();
+        doc.replace_range(offset..offset + 2, "").unwrap();
+    }
+    assert_eq!(doc.current(), paste);
+    assert!(doc.index_bytes() <= initial + 1024);
+    check(&doc);
+}

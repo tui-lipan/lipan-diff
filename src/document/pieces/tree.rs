@@ -233,8 +233,9 @@ impl Tree {
                 removed = remove.min(self.lines - at);
                 let (start, offset) = find(spans, at, |s| s.rows.len());
                 let (end, tail) = find(spans, at + removed, |s| s.rows.len());
-                let head = (offset > 0).then(|| spans[start].slice(0..offset));
-                let rest = (tail > 0).then(|| spans[end].slice(tail..spans[end].rows.len()));
+                let head = (offset > 0).then(|| spans[start].slice(0..offset, removed != 0));
+                let rest =
+                    (tail > 0).then(|| spans[end].slice(tail..spans[end].rows.len(), removed != 0));
                 spans.splice(
                     start..end + usize::from(tail > 0),
                     head.into_iter().chain(insert).chain(rest),
