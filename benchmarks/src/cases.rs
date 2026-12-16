@@ -19,7 +19,24 @@ fn rust_source(replacements: usize) -> String {
     text
 }
 
+pub fn base() -> String {
+    (0..20000)
+        .map(|i| format!("let item_{i} = {i};\n"))
+        .collect()
+}
+
 pub fn run(mut sample: impl FnMut(&str, &str, &str)) {
+    let base = base();
+    sample(
+        "single edit",
+        &base,
+        &base.replace("item_10000 ", "fixed_10000 "),
+    );
+    sample(
+        "200 separated edits",
+        &base,
+        &base.replace("17;\n", "19;\n"),
+    );
     let source = rust_source(0);
     for count in [128, 129, 512] {
         sample(
@@ -61,4 +78,5 @@ pub fn run(mut sample: impl FnMut(&str, &str, &str)) {
     }
     let revised = handlers.replace("    dispatch(", "    req.validate()?;\n    dispatch(");
     sample("insert validation in 512 handlers", &handlers, &revised);
+    sample("all changed", &"old\n".repeat(4096), &"new\n".repeat(4096));
 }

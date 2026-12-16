@@ -11,6 +11,8 @@ The check verifies formatting, Clippy, debug and release tests, rustdoc,
 the dependency boundary and the independent comparison package. CI also
 checks WebAssembly and runs the tests on both Linux and Windows.
 Use [the benchmark guide](BENCHMARKS.md) for performance changes.
+Check the [experiment index](docs/performance/README.md) before tuning and
+follow its recording guide for new evidence.
 
 Contributions use MIT OR Apache-2.0. Use a conventional commit subject and
 `git commit -s` to certify the [Developer Certificate of Origin](https://developercertificate.org/).

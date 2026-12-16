@@ -1,7 +1,8 @@
 mod cases;
+mod engines;
 
-use lipan_diff::{Change, Document, compare_lines};
-use similar::{ChangeTag, TextDiff};
+use engines::{ENGINES, verify, visit};
+use lipan_diff::{Change, Document};
 use std::hint::black_box;
 use std::sync::Arc;
 use std::time::Instant;
@@ -10,7 +11,7 @@ use std::time::Instant;
 #[global_allocator]
 static ALLOC: &stats_alloc::StatsAlloc<std::alloc::System> = &stats_alloc::INSTRUMENTED_SYSTEM;
 
-fn measure(label: &str, mut work: impl FnMut() -> usize) {
+fn measure(label: &str, mut work: impl FnMut() -> usize) -> usize {
     let changes = black_box(work());
     #[cfg(feature = "stats_alloc")]
     {
@@ -33,75 +34,51 @@ fn measure(label: &str, mut work: impl FnMut() -> usize) {
         "{label:25} {:9.2} us median  {changes:6} changes",
         samples[12] as f64 / 1000.
     );
+    changes
 }
 
-// Consume both original byte strings independently so equal lines must match
-// on both sides. The two engines may emit different valid alignments.
-fn verify(old: &str, new: &str) {
-    let (mut a, mut b) = (old, new);
-    compare_lines(old, new, |kind, line| {
-        if kind != Change::Insert {
-            a = a.strip_prefix(line).expect("old line mismatch");
-        }
-        if kind != Change::Delete {
-            b = b.strip_prefix(line).expect("new line mismatch");
-        }
-    });
-    assert!(a.is_empty() && b.is_empty());
-
-    let (mut a, mut b) = (old, new);
-    for change in TextDiff::from_lines(old, new).iter_all_changes() {
-        if change.tag() != ChangeTag::Insert {
-            a = a.strip_prefix(change.value()).expect("old line mismatch");
-        }
-        if change.tag() != ChangeTag::Delete {
-            b = b.strip_prefix(change.value()).expect("new line mismatch");
-        }
-    }
-    assert!(a.is_empty() && b.is_empty());
-}
-
-fn sample(name: &str, a: &str, b: &str) {
+fn sample(name: &str, a: &str, b: &str, engines: &[&str]) {
     println!("{name}: {} -> {} bytes", a.len(), b.len());
-    verify(a, b);
-    measure("lipan-diff", || {
-        let mut count = 0;
-        compare_lines(a, b, |kind, text| {
-            black_box(text);
-            count += usize::from(kind != Change::Equal);
+    for &engine in engines {
+        let expected = verify(engine, a, b);
+        let measured = measure(engine, || {
+            let mut count = 0;
+            visit(engine, a, b, |kind, text| {
+                black_box(text);
+                count += usize::from(kind != Change::Equal);
+            });
+            count
         });
-        count
-    });
-    measure("similar", || {
-        let mut count = 0;
-        let diff = TextDiff::from_lines(a, b);
-        for change in diff.iter_all_changes() {
-            black_box(change.value());
-            count += usize::from(change.tag() != ChangeTag::Equal);
-        }
-        count
-    });
+        assert_eq!(measured, expected);
+    }
 }
 
 fn main() {
-    let mut args = std::env::args().skip(1);
-    if let Some(first) = args.next() {
-        let second = args.next().expect("pass both file paths");
-        return sample(
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    let files = |a: &str, b: &str, engines: &[&str]| {
+        sample(
             "input",
-            &std::fs::read_to_string(first).unwrap(),
-            &std::fs::read_to_string(second).unwrap(),
-        );
+            &std::fs::read_to_string(a).unwrap(),
+            &std::fs::read_to_string(b).unwrap(),
+            engines,
+        )
+    };
+    match args.as_slice() {
+        [cmd, dir] if cmd == "--export" => {
+            let path = std::path::Path::new(dir);
+            std::fs::create_dir(path).unwrap();
+            return cases::run(|name, a, b| {
+                std::fs::write(path.join(format!("{name}.old")), a).unwrap();
+                std::fs::write(path.join(format!("{name}.new")), b).unwrap();
+            });
+        }
+        [a, b] => return files(a, b, &ENGINES),
+        [flag, engine, a, b] if flag == "--engine" => return files(a, b, &[engine]),
+        [] => (),
+        _ => panic!("expected [--engine NAME] OLD NEW, --export NEW_DIR, or no arguments"),
     }
-    let base: String = (0..20000)
-        .map(|i| format!("let item_{i} = {i};\n"))
-        .collect();
-    let sparse = base.replace("17;\n", "19;\n");
-    sample(
-        "single edit",
-        &base,
-        &base.replace("item_10000 ", "fixed_10000 "),
-    );
+    cases::run(|name, a, b| sample(name, a, b, &ENGINES));
+    let base = cases::base();
     let baseline: Arc<str> = Arc::from(base.as_str());
     let edit: Arc<str> = base.replace("item_10000 ", "fixed_10000 ").into();
     let mut doc = Document::new(baseline.clone(), baseline.clone());
@@ -117,9 +94,6 @@ fn main() {
         black_box(doc.edits()).len()
     });
     println!("{} index bytes", doc.index_bytes());
-    sample("200 separated edits", &base, &sparse);
-    cases::run(sample);
-    sample("all changed", &"old\n".repeat(4096), &"new\n".repeat(4096));
 }
 
 #[cfg(test)]
@@ -171,13 +145,19 @@ mod tests {
             "\u{feff}一二三\n",
         ] {
             for new in ["x\na", "\r\n", "🚀\r", "🇳🇱\n", "\r\r\r", ""] {
-                verify(old, new);
+                for engine in ENGINES {
+                    verify(engine, old, new);
+                }
             }
         }
     }
 
     #[test]
     fn benchmark_inputs_replay() {
-        cases::run(|_, old, new| verify(old, new));
+        cases::run(|_, old, new| {
+            for engine in ENGINES {
+                verify(engine, old, new);
+            }
+        });
     }
 }

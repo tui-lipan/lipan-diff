@@ -25,6 +25,7 @@ These are defaults. If one conflicts with the task, flag it and ask before depar
 ## Verification
 
 - Check [Contributing](CONTRIBUTING.md) for setup and [measurements](BENCHMARKS.md) for performance changes.
+- Review [earlier experiments](docs/performance/README.md) before tuning. Record findings and rejected alternatives there.
 - Run `cargo test --locked --test sequences` for alignment changes and `scripts/check` before committing.
 - Before editing a file, read every `AGENTS.md` between the repository root and that file.
 - Update affected instructions, skills and references in the same commit as the change.

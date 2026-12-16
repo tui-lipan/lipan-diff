@@ -1,0 +1,961 @@
+case,round,position,engine,median_us,changed_lines
+128 replacements,0,0,lipan-diff,26.48,256
+128 replacements,0,1,similar,548.97,256
+128 replacements,0,2,git-patience,266.04,256
+128 replacements,0,3,imara-histogram,1165.11,256
+128 replacements,0,4,git-histogram,1450.95,256
+128 replacements,0,5,imara-myers,274.56,256
+128 replacements,0,6,git-minimal,253.60,256
+128 replacements,0,7,git-myers,247.66,256
+128 replacements,1,0,similar,591.79,256
+128 replacements,1,1,imara-histogram,1102.88,256
+128 replacements,1,2,lipan-diff,26.56,256
+128 replacements,1,3,imara-myers,275.82,256
+128 replacements,1,4,git-patience,269.58,256
+128 replacements,1,5,git-myers,248.45,256
+128 replacements,1,6,git-histogram,1432.70,256
+128 replacements,1,7,git-minimal,249.99,256
+128 replacements,2,0,imara-histogram,1112.87,256
+128 replacements,2,1,imara-myers,280.94,256
+128 replacements,2,2,similar,554.09,256
+128 replacements,2,3,git-myers,249.30,256
+128 replacements,2,4,lipan-diff,26.64,256
+128 replacements,2,5,git-minimal,249.65,256
+128 replacements,2,6,git-patience,265.73,256
+128 replacements,2,7,git-histogram,1451.31,256
+128 replacements,3,0,imara-myers,280.45,256
+128 replacements,3,1,git-myers,249.31,256
+128 replacements,3,2,imara-histogram,1106.66,256
+128 replacements,3,3,git-minimal,248.20,256
+128 replacements,3,4,similar,546.94,256
+128 replacements,3,5,git-histogram,2290.63,256
+128 replacements,3,6,lipan-diff,26.47,256
+128 replacements,3,7,git-patience,267.29,256
+128 replacements,4,0,git-myers,250.50,256
+128 replacements,4,1,git-minimal,248.99,256
+128 replacements,4,2,imara-myers,274.66,256
+128 replacements,4,3,git-histogram,1422.61,256
+128 replacements,4,4,imara-histogram,1108.03,256
+128 replacements,4,5,git-patience,265.93,256
+128 replacements,4,6,similar,551.84,256
+128 replacements,4,7,lipan-diff,26.48,256
+128 replacements,5,0,git-minimal,249.09,256
+128 replacements,5,1,git-histogram,2323.80,256
+128 replacements,5,2,git-myers,247.12,256
+128 replacements,5,3,git-patience,268.75,256
+128 replacements,5,4,imara-myers,273.37,256
+128 replacements,5,5,lipan-diff,26.53,256
+128 replacements,5,6,imara-histogram,1162.70,256
+128 replacements,5,7,similar,556.45,256
+128 replacements,6,0,git-histogram,1428.96,256
+128 replacements,6,1,git-patience,271.52,256
+128 replacements,6,2,git-minimal,251.62,256
+128 replacements,6,3,lipan-diff,26.48,256
+128 replacements,6,4,git-myers,249.05,256
+128 replacements,6,5,similar,547.89,256
+128 replacements,6,6,imara-myers,275.43,256
+128 replacements,6,7,imara-histogram,1101.88,256
+128 replacements,7,0,git-patience,267.45,256
+128 replacements,7,1,lipan-diff,26.51,256
+128 replacements,7,2,git-histogram,2285.06,256
+128 replacements,7,3,similar,542.22,256
+128 replacements,7,4,git-minimal,249.09,256
+128 replacements,7,5,imara-histogram,1158.42,256
+128 replacements,7,6,git-myers,251.92,256
+128 replacements,7,7,imara-myers,283.24,256
+129 replacements,0,0,lipan-diff,27.01,258
+129 replacements,0,1,similar,547.89,258
+129 replacements,0,2,git-patience,270.26,258
+129 replacements,0,3,imara-histogram,896.63,258
+129 replacements,0,4,git-histogram,1204.72,258
+129 replacements,0,5,imara-myers,274.39,258
+129 replacements,0,6,git-minimal,251.11,258
+129 replacements,0,7,git-myers,250.26,258
+129 replacements,1,0,similar,592.23,258
+129 replacements,1,1,imara-histogram,877.88,258
+129 replacements,1,2,lipan-diff,27.50,258
+129 replacements,1,3,imara-myers,276.60,258
+129 replacements,1,4,git-patience,269.28,258
+129 replacements,1,5,git-myers,248.59,258
+129 replacements,1,6,git-histogram,1197.47,258
+129 replacements,1,7,git-minimal,253.64,258
+129 replacements,2,0,imara-histogram,891.37,258
+129 replacements,2,1,imara-myers,274.84,258
+129 replacements,2,2,similar,550.72,258
+129 replacements,2,3,git-myers,249.70,258
+129 replacements,2,4,lipan-diff,27.55,258
+129 replacements,2,5,git-minimal,251.51,258
+129 replacements,2,6,git-patience,268.33,258
+129 replacements,2,7,git-histogram,1197.63,258
+129 replacements,3,0,imara-myers,277.85,258
+129 replacements,3,1,git-myers,252.68,258
+129 replacements,3,2,imara-histogram,892.46,258
+129 replacements,3,3,git-minimal,254.01,258
+129 replacements,3,4,similar,551.50,258
+129 replacements,3,5,git-histogram,1203.15,258
+129 replacements,3,6,lipan-diff,27.47,258
+129 replacements,3,7,git-patience,269.44,258
+129 replacements,4,0,git-myers,250.38,258
+129 replacements,4,1,git-minimal,248.00,258
+129 replacements,4,2,imara-myers,277.19,258
+129 replacements,4,3,git-histogram,1762.62,258
+129 replacements,4,4,imara-histogram,917.78,258
+129 replacements,4,5,git-patience,269.15,258
+129 replacements,4,6,similar,548.68,258
+129 replacements,4,7,lipan-diff,27.46,258
+129 replacements,5,0,git-minimal,249.16,258
+129 replacements,5,1,git-histogram,1200.30,258
+129 replacements,5,2,git-myers,251.05,258
+129 replacements,5,3,git-patience,268.52,258
+129 replacements,5,4,imara-myers,276.49,258
+129 replacements,5,5,lipan-diff,27.48,258
+129 replacements,5,6,imara-histogram,896.00,258
+129 replacements,5,7,similar,545.65,258
+129 replacements,6,0,git-histogram,1192.83,258
+129 replacements,6,1,git-patience,268.93,258
+129 replacements,6,2,git-minimal,250.32,258
+129 replacements,6,3,lipan-diff,27.82,258
+129 replacements,6,4,git-myers,249.13,258
+129 replacements,6,5,similar,549.94,258
+129 replacements,6,6,imara-myers,275.32,258
+129 replacements,6,7,imara-histogram,952.16,258
+129 replacements,7,0,git-patience,269.56,258
+129 replacements,7,1,lipan-diff,27.09,258
+129 replacements,7,2,git-histogram,1832.90,258
+129 replacements,7,3,similar,606.89,258
+129 replacements,7,4,git-minimal,254.20,258
+129 replacements,7,5,imara-histogram,894.83,258
+129 replacements,7,6,git-myers,249.37,258
+129 replacements,7,7,imara-myers,275.97,258
+200 separated edits,0,0,lipan-diff,104.70,400
+200 separated edits,0,1,similar,3397.72,400
+200 separated edits,0,2,git-patience,2288.11,400
+200 separated edits,0,3,imara-histogram,7559.93,400
+200 separated edits,0,4,git-histogram,14737.38,400
+200 separated edits,0,5,imara-myers,1470.64,400
+200 separated edits,0,6,git-minimal,1194.11,400
+200 separated edits,0,7,git-myers,1163.69,400
+200 separated edits,1,0,similar,3335.19,400
+200 separated edits,1,1,imara-histogram,7783.68,400
+200 separated edits,1,2,lipan-diff,104.72,400
+200 separated edits,1,3,imara-myers,1516.32,400
+200 separated edits,1,4,git-patience,2304.79,400
+200 separated edits,1,5,git-myers,1170.57,400
+200 separated edits,1,6,git-histogram,11405.01,400
+200 separated edits,1,7,git-minimal,1193.08,400
+200 separated edits,2,0,imara-histogram,7819.10,400
+200 separated edits,2,1,imara-myers,1501.83,400
+200 separated edits,2,2,similar,3538.85,400
+200 separated edits,2,3,git-myers,1171.65,400
+200 separated edits,2,4,lipan-diff,104.83,400
+200 separated edits,2,5,git-minimal,1146.27,400
+200 separated edits,2,6,git-patience,2279.47,400
+200 separated edits,2,7,git-histogram,14760.86,400
+200 separated edits,3,0,imara-myers,1352.95,400
+200 separated edits,3,1,git-myers,1208.94,400
+200 separated edits,3,2,imara-histogram,7834.46,400
+200 separated edits,3,3,git-minimal,1210.85,400
+200 separated edits,3,4,similar,3275.69,400
+200 separated edits,3,5,git-histogram,14866.01,400
+200 separated edits,3,6,lipan-diff,104.48,400
+200 separated edits,3,7,git-patience,2276.79,400
+200 separated edits,4,0,git-myers,1176.19,400
+200 separated edits,4,1,git-minimal,1163.01,400
+200 separated edits,4,2,imara-myers,1328.45,400
+200 separated edits,4,3,git-histogram,11888.56,400
+200 separated edits,4,4,imara-histogram,7418.98,400
+200 separated edits,4,5,git-patience,2296.92,400
+200 separated edits,4,6,similar,3567.63,400
+200 separated edits,4,7,lipan-diff,104.55,400
+200 separated edits,5,0,git-minimal,1183.02,400
+200 separated edits,5,1,git-histogram,11769.94,400
+200 separated edits,5,2,git-myers,1141.53,400
+200 separated edits,5,3,git-patience,2277.89,400
+200 separated edits,5,4,imara-myers,1395.99,400
+200 separated edits,5,5,lipan-diff,105.20,400
+200 separated edits,5,6,imara-histogram,7572.10,400
+200 separated edits,5,7,similar,3336.83,400
+200 separated edits,6,0,git-histogram,13914.54,400
+200 separated edits,6,1,git-patience,2294.37,400
+200 separated edits,6,2,git-minimal,1191.22,400
+200 separated edits,6,3,lipan-diff,104.53,400
+200 separated edits,6,4,git-myers,1174.23,400
+200 separated edits,6,5,similar,3294.01,400
+200 separated edits,6,6,imara-myers,1380.09,400
+200 separated edits,6,7,imara-histogram,7921.22,400
+200 separated edits,7,0,git-patience,2269.11,400
+200 separated edits,7,1,lipan-diff,104.77,400
+200 separated edits,7,2,git-histogram,11214.62,400
+200 separated edits,7,3,similar,3160.09,400
+200 separated edits,7,4,git-minimal,1151.44,400
+200 separated edits,7,5,imara-histogram,7695.04,400
+200 separated edits,7,6,git-myers,1154.95,400
+200 separated edits,7,7,imara-myers,1390.11,400
+256 insertions and 256 deletions,0,0,lipan-diff,399.93,512
+256 insertions and 256 deletions,0,1,similar,1094.22,512
+256 insertions and 256 deletions,0,2,git-patience,385.41,512
+256 insertions and 256 deletions,0,3,imara-histogram,2460.45,512
+256 insertions and 256 deletions,0,4,git-histogram,2929.30,512
+256 insertions and 256 deletions,0,5,imara-myers,320.68,512
+256 insertions and 256 deletions,0,6,git-minimal,259.39,512
+256 insertions and 256 deletions,0,7,git-myers,260.42,512
+256 insertions and 256 deletions,1,0,similar,1143.43,512
+256 insertions and 256 deletions,1,1,imara-histogram,2133.10,512
+256 insertions and 256 deletions,1,2,lipan-diff,412.57,512
+256 insertions and 256 deletions,1,3,imara-myers,272.64,512
+256 insertions and 256 deletions,1,4,git-patience,387.98,512
+256 insertions and 256 deletions,1,5,git-myers,256.81,512
+256 insertions and 256 deletions,1,6,git-histogram,2997.90,512
+256 insertions and 256 deletions,1,7,git-minimal,267.76,512
+256 insertions and 256 deletions,2,0,imara-histogram,2150.13,512
+256 insertions and 256 deletions,2,1,imara-myers,289.52,512
+256 insertions and 256 deletions,2,2,similar,1100.64,512
+256 insertions and 256 deletions,2,3,git-myers,257.10,512
+256 insertions and 256 deletions,2,4,lipan-diff,387.50,512
+256 insertions and 256 deletions,2,5,git-minimal,260.30,512
+256 insertions and 256 deletions,2,6,git-patience,387.27,512
+256 insertions and 256 deletions,2,7,git-histogram,3005.51,512
+256 insertions and 256 deletions,3,0,imara-myers,277.46,512
+256 insertions and 256 deletions,3,1,git-myers,258.70,512
+256 insertions and 256 deletions,3,2,imara-histogram,2146.56,512
+256 insertions and 256 deletions,3,3,git-minimal,258.68,512
+256 insertions and 256 deletions,3,4,similar,1101.88,512
+256 insertions and 256 deletions,3,5,git-histogram,4635.90,512
+256 insertions and 256 deletions,3,6,lipan-diff,395.38,512
+256 insertions and 256 deletions,3,7,git-patience,384.54,512
+256 insertions and 256 deletions,4,0,git-myers,258.78,512
+256 insertions and 256 deletions,4,1,git-minimal,260.16,512
+256 insertions and 256 deletions,4,2,imara-myers,269.34,512
+256 insertions and 256 deletions,4,3,git-histogram,2971.43,512
+256 insertions and 256 deletions,4,4,imara-histogram,2125.91,512
+256 insertions and 256 deletions,4,5,git-patience,386.81,512
+256 insertions and 256 deletions,4,6,similar,1325.95,512
+256 insertions and 256 deletions,4,7,lipan-diff,388.44,512
+256 insertions and 256 deletions,5,0,git-minimal,256.58,512
+256 insertions and 256 deletions,5,1,git-histogram,2965.54,512
+256 insertions and 256 deletions,5,2,git-myers,257.46,512
+256 insertions and 256 deletions,5,3,git-patience,385.06,512
+256 insertions and 256 deletions,5,4,imara-myers,270.51,512
+256 insertions and 256 deletions,5,5,lipan-diff,413.17,512
+256 insertions and 256 deletions,5,6,imara-histogram,2080.47,512
+256 insertions and 256 deletions,5,7,similar,1104.92,512
+256 insertions and 256 deletions,6,0,git-histogram,2940.12,512
+256 insertions and 256 deletions,6,1,git-patience,383.60,512
+256 insertions and 256 deletions,6,2,git-minimal,260.08,512
+256 insertions and 256 deletions,6,3,lipan-diff,390.21,512
+256 insertions and 256 deletions,6,4,git-myers,254.66,512
+256 insertions and 256 deletions,6,5,similar,1099.31,512
+256 insertions and 256 deletions,6,6,imara-myers,269.42,512
+256 insertions and 256 deletions,6,7,imara-histogram,2133.43,512
+256 insertions and 256 deletions,7,0,git-patience,384.96,512
+256 insertions and 256 deletions,7,1,lipan-diff,406.41,512
+256 insertions and 256 deletions,7,2,git-histogram,2940.91,512
+256 insertions and 256 deletions,7,3,similar,1110.06,512
+256 insertions and 256 deletions,7,4,git-minimal,256.43,512
+256 insertions and 256 deletions,7,5,imara-histogram,2158.72,512
+256 insertions and 256 deletions,7,6,git-myers,258.76,512
+256 insertions and 256 deletions,7,7,imara-myers,269.91,512
+512 replacements,0,0,lipan-diff,40.83,1024
+512 replacements,0,1,similar,605.32,1024
+512 replacements,0,2,git-patience,290.93,1024
+512 replacements,0,3,imara-histogram,4032.71,1024
+512 replacements,0,4,git-histogram,5719.90,1024
+512 replacements,0,5,imara-myers,325.51,1024
+512 replacements,0,6,git-minimal,276.67,1024
+512 replacements,0,7,git-myers,271.54,1024
+512 replacements,1,0,similar,662.81,1024
+512 replacements,1,1,imara-histogram,3950.46,1024
+512 replacements,1,2,lipan-diff,40.81,1024
+512 replacements,1,3,imara-myers,295.19,1024
+512 replacements,1,4,git-patience,286.53,1024
+512 replacements,1,5,git-myers,278.31,1024
+512 replacements,1,6,git-histogram,5615.58,1024
+512 replacements,1,7,git-minimal,279.07,1024
+512 replacements,2,0,imara-histogram,3911.83,1024
+512 replacements,2,1,imara-myers,275.73,1024
+512 replacements,2,2,similar,650.64,1024
+512 replacements,2,3,git-myers,277.44,1024
+512 replacements,2,4,lipan-diff,40.88,1024
+512 replacements,2,5,git-minimal,272.26,1024
+512 replacements,2,6,git-patience,289.58,1024
+512 replacements,2,7,git-histogram,5614.09,1024
+512 replacements,3,0,imara-myers,276.05,1024
+512 replacements,3,1,git-myers,273.67,1024
+512 replacements,3,2,imara-histogram,3921.19,1024
+512 replacements,3,3,git-minimal,277.08,1024
+512 replacements,3,4,similar,647.65,1024
+512 replacements,3,5,git-histogram,8984.83,1024
+512 replacements,3,6,lipan-diff,40.82,1024
+512 replacements,3,7,git-patience,289.58,1024
+512 replacements,4,0,git-myers,274.76,1024
+512 replacements,4,1,git-minimal,273.67,1024
+512 replacements,4,2,imara-myers,276.44,1024
+512 replacements,4,3,git-histogram,5705.32,1024
+512 replacements,4,4,imara-histogram,3918.46,1024
+512 replacements,4,5,git-patience,302.46,1024
+512 replacements,4,6,similar,607.12,1024
+512 replacements,4,7,lipan-diff,40.89,1024
+512 replacements,5,0,git-minimal,276.55,1024
+512 replacements,5,1,git-histogram,5895.82,1024
+512 replacements,5,2,git-myers,274.41,1024
+512 replacements,5,3,git-patience,287.64,1024
+512 replacements,5,4,imara-myers,275.70,1024
+512 replacements,5,5,lipan-diff,40.82,1024
+512 replacements,5,6,imara-histogram,3916.15,1024
+512 replacements,5,7,similar,669.38,1024
+512 replacements,6,0,git-histogram,5608.64,1024
+512 replacements,6,1,git-patience,287.81,1024
+512 replacements,6,2,git-minimal,271.46,1024
+512 replacements,6,3,lipan-diff,40.86,1024
+512 replacements,6,4,git-myers,275.05,1024
+512 replacements,6,5,similar,614.36,1024
+512 replacements,6,6,imara-myers,275.53,1024
+512 replacements,6,7,imara-histogram,3929.26,1024
+512 replacements,7,0,git-patience,289.94,1024
+512 replacements,7,1,lipan-diff,40.84,1024
+512 replacements,7,2,git-histogram,8962.14,1024
+512 replacements,7,3,similar,607.25,1024
+512 replacements,7,4,git-minimal,272.71,1024
+512 replacements,7,5,imara-histogram,5573.36,1024
+512 replacements,7,6,git-myers,276.52,1024
+512 replacements,7,7,imara-myers,283.20,1024
+all changed,0,0,lipan-diff,42.11,8192
+all changed,0,1,similar,347.84,8192
+all changed,0,2,git-patience,168.75,8192
+all changed,0,3,imara-histogram,142.74,8192
+all changed,0,4,git-histogram,178.63,8192
+all changed,0,5,imara-myers,152.13,8192
+all changed,0,6,git-minimal,155.04,8192
+all changed,0,7,git-myers,155.25,8192
+all changed,1,0,similar,351.68,8192
+all changed,1,1,imara-histogram,143.07,8192
+all changed,1,2,lipan-diff,39.84,8192
+all changed,1,3,imara-myers,153.41,8192
+all changed,1,4,git-patience,167.98,8192
+all changed,1,5,git-myers,156.29,8192
+all changed,1,6,git-histogram,168.44,8192
+all changed,1,7,git-minimal,156.06,8192
+all changed,2,0,imara-histogram,142.57,8192
+all changed,2,1,imara-myers,158.45,8192
+all changed,2,2,similar,397.89,8192
+all changed,2,3,git-myers,155.95,8192
+all changed,2,4,lipan-diff,42.11,8192
+all changed,2,5,git-minimal,157.28,8192
+all changed,2,6,git-patience,168.30,8192
+all changed,2,7,git-histogram,166.74,8192
+all changed,3,0,imara-myers,153.19,8192
+all changed,3,1,git-myers,158.03,8192
+all changed,3,2,imara-histogram,141.12,8192
+all changed,3,3,git-minimal,155.86,8192
+all changed,3,4,similar,352.81,8192
+all changed,3,5,git-histogram,177.19,8192
+all changed,3,6,lipan-diff,39.92,8192
+all changed,3,7,git-patience,168.38,8192
+all changed,4,0,git-myers,157.77,8192
+all changed,4,1,git-minimal,155.97,8192
+all changed,4,2,imara-myers,152.76,8192
+all changed,4,3,git-histogram,166.66,8192
+all changed,4,4,imara-histogram,141.47,8192
+all changed,4,5,git-patience,167.84,8192
+all changed,4,6,similar,358.76,8192
+all changed,4,7,lipan-diff,44.51,8192
+all changed,5,0,git-minimal,155.40,8192
+all changed,5,1,git-histogram,168.31,8192
+all changed,5,2,git-myers,155.52,8192
+all changed,5,3,git-patience,168.56,8192
+all changed,5,4,imara-myers,147.42,8192
+all changed,5,5,lipan-diff,39.99,8192
+all changed,5,6,imara-histogram,141.55,8192
+all changed,5,7,similar,400.65,8192
+all changed,6,0,git-histogram,186.33,8192
+all changed,6,1,git-patience,171.73,8192
+all changed,6,2,git-minimal,156.04,8192
+all changed,6,3,lipan-diff,39.82,8192
+all changed,6,4,git-myers,156.81,8192
+all changed,6,5,similar,348.32,8192
+all changed,6,6,imara-myers,151.42,8192
+all changed,6,7,imara-histogram,145.77,8192
+all changed,7,0,git-patience,168.74,8192
+all changed,7,1,lipan-diff,39.89,8192
+all changed,7,2,git-histogram,180.53,8192
+all changed,7,3,similar,348.73,8192
+all changed,7,4,git-minimal,155.32,8192
+all changed,7,5,imara-histogram,144.40,8192
+all changed,7,6,git-myers,155.95,8192
+all changed,7,7,imara-myers,152.28,8192
+base64,0,0,lipan-diff,33.87,134
+base64,0,1,similar,68.28,134
+base64,0,2,git-patience,14.67,134
+base64,0,3,imara-histogram,9.87,134
+base64,0,4,git-histogram,15.56,134
+base64,0,5,imara-myers,11.20,134
+base64,0,6,git-minimal,14.49,134
+base64,0,7,git-myers,14.48,134
+base64,1,0,similar,69.35,134
+base64,1,1,imara-histogram,9.99,134
+base64,1,2,lipan-diff,35.62,134
+base64,1,3,imara-myers,11.34,134
+base64,1,4,git-patience,14.87,134
+base64,1,5,git-myers,14.69,134
+base64,1,6,git-histogram,16.88,134
+base64,1,7,git-minimal,14.54,134
+base64,2,0,imara-histogram,9.88,134
+base64,2,1,imara-myers,11.50,134
+base64,2,2,similar,70.20,134
+base64,2,3,git-myers,14.48,134
+base64,2,4,lipan-diff,33.79,134
+base64,2,5,git-minimal,14.27,134
+base64,2,6,git-patience,14.75,134
+base64,2,7,git-histogram,15.23,134
+base64,3,0,imara-myers,11.18,134
+base64,3,1,git-myers,14.56,134
+base64,3,2,imara-histogram,9.92,134
+base64,3,3,git-minimal,14.40,134
+base64,3,4,similar,67.56,134
+base64,3,5,git-histogram,15.25,134
+base64,3,6,lipan-diff,34.47,134
+base64,3,7,git-patience,14.70,134
+base64,4,0,git-myers,14.57,134
+base64,4,1,git-minimal,14.53,134
+base64,4,2,imara-myers,11.64,134
+base64,4,3,git-histogram,15.33,134
+base64,4,4,imara-histogram,9.88,134
+base64,4,5,git-patience,14.89,134
+base64,4,6,similar,68.61,134
+base64,4,7,lipan-diff,34.74,134
+base64,5,0,git-minimal,14.36,134
+base64,5,1,git-histogram,15.13,134
+base64,5,2,git-myers,14.49,134
+base64,5,3,git-patience,14.63,134
+base64,5,4,imara-myers,11.45,134
+base64,5,5,lipan-diff,35.29,134
+base64,5,6,imara-histogram,9.93,134
+base64,5,7,similar,68.55,134
+base64,6,0,git-histogram,15.19,134
+base64,6,1,git-patience,14.75,134
+base64,6,2,git-minimal,14.33,134
+base64,6,3,lipan-diff,35.08,134
+base64,6,4,git-myers,14.37,134
+base64,6,5,similar,69.07,134
+base64,6,6,imara-myers,11.42,134
+base64,6,7,imara-histogram,9.82,134
+base64,7,0,git-patience,15.20,134
+base64,7,1,lipan-diff,34.76,134
+base64,7,2,git-histogram,15.24,134
+base64,7,3,similar,68.79,134
+base64,7,4,git-minimal,14.28,134
+base64,7,5,imara-histogram,9.73,134
+base64,7,6,git-myers,14.47,134
+base64,7,7,imara-myers,11.39,134
+image,0,0,lipan-diff,1458.20,1372
+image,0,1,similar,3405.92,1362
+image,0,2,git-patience,865.89,1372
+image,0,3,imara-histogram,969.61,1376
+image,0,4,git-histogram,1266.29,1376
+image,0,5,imara-myers,806.29,1370
+image,0,6,git-minimal,921.87,1362
+image,0,7,git-myers,933.39,1366
+image,1,0,similar,3388.69,1362
+image,1,1,imara-histogram,972.68,1376
+image,1,2,lipan-diff,1457.11,1372
+image,1,3,imara-myers,819.49,1370
+image,1,4,git-patience,871.69,1372
+image,1,5,git-myers,926.41,1366
+image,1,6,git-histogram,1438.16,1376
+image,1,7,git-minimal,912.85,1362
+image,2,0,imara-histogram,1003.64,1376
+image,2,1,imara-myers,812.23,1370
+image,2,2,similar,3389.97,1362
+image,2,3,git-myers,928.61,1366
+image,2,4,lipan-diff,1445.91,1372
+image,2,5,git-minimal,919.14,1362
+image,2,6,git-patience,865.28,1372
+image,2,7,git-histogram,1270.71,1376
+image,3,0,imara-myers,805.17,1370
+image,3,1,git-myers,947.18,1366
+image,3,2,imara-histogram,969.82,1376
+image,3,3,git-minimal,923.46,1362
+image,3,4,similar,3386.82,1362
+image,3,5,git-histogram,1273.52,1376
+image,3,6,lipan-diff,1518.07,1372
+image,3,7,git-patience,870.83,1372
+image,4,0,git-myers,933.64,1366
+image,4,1,git-minimal,919.98,1362
+image,4,2,imara-myers,816.88,1370
+image,4,3,git-histogram,1260.50,1376
+image,4,4,imara-histogram,964.80,1376
+image,4,5,git-patience,867.82,1372
+image,4,6,similar,3409.85,1362
+image,4,7,lipan-diff,1469.06,1372
+image,5,0,git-minimal,911.11,1362
+image,5,1,git-histogram,1276.07,1376
+image,5,2,git-myers,930.65,1366
+image,5,3,git-patience,866.84,1372
+image,5,4,imara-myers,810.40,1370
+image,5,5,lipan-diff,1474.10,1372
+image,5,6,imara-histogram,973.07,1376
+image,5,7,similar,3389.86,1362
+image,6,0,git-histogram,1366.72,1376
+image,6,1,git-patience,868.98,1372
+image,6,2,git-minimal,916.15,1362
+image,6,3,lipan-diff,1453.79,1372
+image,6,4,git-myers,935.19,1366
+image,6,5,similar,3408.15,1362
+image,6,6,imara-myers,809.87,1370
+image,6,7,imara-histogram,971.08,1376
+image,7,0,git-patience,862.70,1372
+image,7,1,lipan-diff,1460.85,1372
+image,7,2,git-histogram,1271.75,1376
+image,7,3,similar,3381.18,1362
+image,7,4,git-minimal,909.20,1362
+image,7,5,imara-histogram,971.49,1376
+image,7,6,git-myers,938.53,1366
+image,7,7,imara-myers,827.50,1370
+insert validation in 512 handlers,0,0,lipan-diff,66.98,512
+insert validation in 512 handlers,0,1,similar,1041.70,512
+insert validation in 512 handlers,0,2,git-patience,256.86,512
+insert validation in 512 handlers,0,3,imara-histogram,4098.65,512
+insert validation in 512 handlers,0,4,git-histogram,5025.11,512
+insert validation in 512 handlers,0,5,imara-myers,290.48,512
+insert validation in 512 handlers,0,6,git-minimal,222.72,512
+insert validation in 512 handlers,0,7,git-myers,240.97,512
+insert validation in 512 handlers,1,0,similar,1031.24,512
+insert validation in 512 handlers,1,1,imara-histogram,4097.99,512
+insert validation in 512 handlers,1,2,lipan-diff,66.50,512
+insert validation in 512 handlers,1,3,imara-myers,288.77,512
+insert validation in 512 handlers,1,4,git-patience,255.09,512
+insert validation in 512 handlers,1,5,git-myers,243.76,512
+insert validation in 512 handlers,1,6,git-histogram,4953.74,512
+insert validation in 512 handlers,1,7,git-minimal,223.50,512
+insert validation in 512 handlers,2,0,imara-histogram,4089.65,512
+insert validation in 512 handlers,2,1,imara-myers,290.43,512
+insert validation in 512 handlers,2,2,similar,1043.01,512
+insert validation in 512 handlers,2,3,git-myers,243.56,512
+insert validation in 512 handlers,2,4,lipan-diff,76.06,512
+insert validation in 512 handlers,2,5,git-minimal,222.65,512
+insert validation in 512 handlers,2,6,git-patience,258.99,512
+insert validation in 512 handlers,2,7,git-histogram,6376.34,512
+insert validation in 512 handlers,3,0,imara-myers,290.39,512
+insert validation in 512 handlers,3,1,git-myers,244.29,512
+insert validation in 512 handlers,3,2,imara-histogram,4121.60,512
+insert validation in 512 handlers,3,3,git-minimal,223.06,512
+insert validation in 512 handlers,3,4,similar,1029.95,512
+insert validation in 512 handlers,3,5,git-histogram,4923.50,512
+insert validation in 512 handlers,3,6,lipan-diff,75.59,512
+insert validation in 512 handlers,3,7,git-patience,254.98,512
+insert validation in 512 handlers,4,0,git-myers,241.32,512
+insert validation in 512 handlers,4,1,git-minimal,223.60,512
+insert validation in 512 handlers,4,2,imara-myers,294.02,512
+insert validation in 512 handlers,4,3,git-histogram,4940.05,512
+insert validation in 512 handlers,4,4,imara-histogram,4061.30,512
+insert validation in 512 handlers,4,5,git-patience,253.99,512
+insert validation in 512 handlers,4,6,similar,1031.63,512
+insert validation in 512 handlers,4,7,lipan-diff,67.07,512
+insert validation in 512 handlers,5,0,git-minimal,219.22,512
+insert validation in 512 handlers,5,1,git-histogram,4926.60,512
+insert validation in 512 handlers,5,2,git-myers,242.70,512
+insert validation in 512 handlers,5,3,git-patience,257.66,512
+insert validation in 512 handlers,5,4,imara-myers,288.02,512
+insert validation in 512 handlers,5,5,lipan-diff,67.07,512
+insert validation in 512 handlers,5,6,imara-histogram,4074.16,512
+insert validation in 512 handlers,5,7,similar,1024.20,512
+insert validation in 512 handlers,6,0,git-histogram,4966.07,512
+insert validation in 512 handlers,6,1,git-patience,256.97,512
+insert validation in 512 handlers,6,2,git-minimal,218.64,512
+insert validation in 512 handlers,6,3,lipan-diff,66.78,512
+insert validation in 512 handlers,6,4,git-myers,241.34,512
+insert validation in 512 handlers,6,5,similar,1026.48,512
+insert validation in 512 handlers,6,6,imara-myers,289.82,512
+insert validation in 512 handlers,6,7,imara-histogram,4094.58,512
+insert validation in 512 handlers,7,0,git-patience,259.02,512
+insert validation in 512 handlers,7,1,lipan-diff,66.87,512
+insert validation in 512 handlers,7,2,git-histogram,4957.61,512
+insert validation in 512 handlers,7,3,similar,1086.84,512
+insert validation in 512 handlers,7,4,git-minimal,222.20,512
+insert validation in 512 handlers,7,5,imara-histogram,4093.18,512
+insert validation in 512 handlers,7,6,git-myers,243.92,512
+insert validation in 512 handlers,7,7,imara-myers,289.96,512
+move first 256 lines to end,0,0,lipan-diff,574.25,512
+move first 256 lines to end,0,1,similar,849.16,512
+move first 256 lines to end,0,2,git-patience,381.93,512
+move first 256 lines to end,0,3,imara-histogram,227.08,512
+move first 256 lines to end,0,4,git-histogram,317.26,512
+move first 256 lines to end,0,5,imara-myers,447.82,512
+move first 256 lines to end,0,6,git-minimal,388.83,512
+move first 256 lines to end,0,7,git-myers,385.68,512
+move first 256 lines to end,1,0,similar,851.54,512
+move first 256 lines to end,1,1,imara-histogram,227.55,512
+move first 256 lines to end,1,2,lipan-diff,597.74,512
+move first 256 lines to end,1,3,imara-myers,450.06,512
+move first 256 lines to end,1,4,git-patience,384.16,512
+move first 256 lines to end,1,5,git-myers,388.79,512
+move first 256 lines to end,1,6,git-histogram,323.68,512
+move first 256 lines to end,1,7,git-minimal,397.96,512
+move first 256 lines to end,2,0,imara-histogram,226.92,512
+move first 256 lines to end,2,1,imara-myers,454.09,512
+move first 256 lines to end,2,2,similar,842.21,512
+move first 256 lines to end,2,3,git-myers,387.73,512
+move first 256 lines to end,2,4,lipan-diff,600.31,512
+move first 256 lines to end,2,5,git-minimal,387.23,512
+move first 256 lines to end,2,6,git-patience,380.20,512
+move first 256 lines to end,2,7,git-histogram,318.76,512
+move first 256 lines to end,3,0,imara-myers,449.59,512
+move first 256 lines to end,3,1,git-myers,387.75,512
+move first 256 lines to end,3,2,imara-histogram,227.46,512
+move first 256 lines to end,3,3,git-minimal,389.17,512
+move first 256 lines to end,3,4,similar,902.95,512
+move first 256 lines to end,3,5,git-histogram,314.31,512
+move first 256 lines to end,3,6,lipan-diff,593.93,512
+move first 256 lines to end,3,7,git-patience,379.99,512
+move first 256 lines to end,4,0,git-myers,387.91,512
+move first 256 lines to end,4,1,git-minimal,385.63,512
+move first 256 lines to end,4,2,imara-myers,449.76,512
+move first 256 lines to end,4,3,git-histogram,320.31,512
+move first 256 lines to end,4,4,imara-histogram,227.54,512
+move first 256 lines to end,4,5,git-patience,385.16,512
+move first 256 lines to end,4,6,similar,838.83,512
+move first 256 lines to end,4,7,lipan-diff,599.31,512
+move first 256 lines to end,5,0,git-minimal,385.18,512
+move first 256 lines to end,5,1,git-histogram,316.62,512
+move first 256 lines to end,5,2,git-myers,386.36,512
+move first 256 lines to end,5,3,git-patience,378.95,512
+move first 256 lines to end,5,4,imara-myers,452.73,512
+move first 256 lines to end,5,5,lipan-diff,590.24,512
+move first 256 lines to end,5,6,imara-histogram,268.42,512
+move first 256 lines to end,5,7,similar,887.52,512
+move first 256 lines to end,6,0,git-histogram,320.61,512
+move first 256 lines to end,6,1,git-patience,378.86,512
+move first 256 lines to end,6,2,git-minimal,386.35,512
+move first 256 lines to end,6,3,lipan-diff,597.36,512
+move first 256 lines to end,6,4,git-myers,386.88,512
+move first 256 lines to end,6,5,similar,873.68,512
+move first 256 lines to end,6,6,imara-myers,454.81,512
+move first 256 lines to end,6,7,imara-histogram,233.92,512
+move first 256 lines to end,7,0,git-patience,377.84,512
+move first 256 lines to end,7,1,lipan-diff,581.19,512
+move first 256 lines to end,7,2,git-histogram,318.77,512
+move first 256 lines to end,7,3,similar,902.62,512
+move first 256 lines to end,7,4,git-minimal,385.47,512
+move first 256 lines to end,7,5,imara-histogram,227.10,512
+move first 256 lines to end,7,6,git-myers,387.87,512
+move first 256 lines to end,7,7,imara-myers,446.08,512
+provided_path,0,0,lipan-diff,110.47,355
+provided_path,0,1,similar,363.05,355
+provided_path,0,2,git-patience,26.49,355
+provided_path,0,3,imara-histogram,15.40,361
+provided_path,0,4,git-histogram,27.28,361
+provided_path,0,5,imara-myers,20.01,355
+provided_path,0,6,git-minimal,23.84,355
+provided_path,0,7,git-myers,23.52,355
+provided_path,1,0,similar,363.53,355
+provided_path,1,1,imara-histogram,15.40,361
+provided_path,1,2,lipan-diff,110.12,355
+provided_path,1,3,imara-myers,20.04,355
+provided_path,1,4,git-patience,26.44,355
+provided_path,1,5,git-myers,24.02,355
+provided_path,1,6,git-histogram,26.86,361
+provided_path,1,7,git-minimal,23.69,355
+provided_path,2,0,imara-histogram,15.52,361
+provided_path,2,1,imara-myers,20.71,355
+provided_path,2,2,similar,359.46,355
+provided_path,2,3,git-myers,23.86,355
+provided_path,2,4,lipan-diff,110.22,355
+provided_path,2,5,git-minimal,23.65,355
+provided_path,2,6,git-patience,26.54,355
+provided_path,2,7,git-histogram,30.01,361
+provided_path,3,0,imara-myers,20.22,355
+provided_path,3,1,git-myers,23.97,355
+provided_path,3,2,imara-histogram,15.55,361
+provided_path,3,3,git-minimal,23.85,355
+provided_path,3,4,similar,359.60,355
+provided_path,3,5,git-histogram,27.18,361
+provided_path,3,6,lipan-diff,108.75,355
+provided_path,3,7,git-patience,26.29,355
+provided_path,4,0,git-myers,24.04,355
+provided_path,4,1,git-minimal,23.98,355
+provided_path,4,2,imara-myers,20.05,355
+provided_path,4,3,git-histogram,26.80,361
+provided_path,4,4,imara-histogram,15.87,361
+provided_path,4,5,git-patience,26.36,355
+provided_path,4,6,similar,366.27,355
+provided_path,4,7,lipan-diff,109.56,355
+provided_path,5,0,git-minimal,23.65,355
+provided_path,5,1,git-histogram,26.56,361
+provided_path,5,2,git-myers,23.88,355
+provided_path,5,3,git-patience,26.53,355
+provided_path,5,4,imara-myers,20.03,355
+provided_path,5,5,lipan-diff,109.00,355
+provided_path,5,6,imara-histogram,15.24,361
+provided_path,5,7,similar,363.04,355
+provided_path,6,0,git-histogram,26.95,361
+provided_path,6,1,git-patience,26.57,355
+provided_path,6,2,git-minimal,23.53,355
+provided_path,6,3,lipan-diff,108.89,355
+provided_path,6,4,git-myers,23.68,355
+provided_path,6,5,similar,363.37,355
+provided_path,6,6,imara-myers,20.65,355
+provided_path,6,7,imara-histogram,15.28,361
+provided_path,7,0,git-patience,26.57,355
+provided_path,7,1,lipan-diff,109.28,355
+provided_path,7,2,git-histogram,26.67,361
+provided_path,7,3,similar,358.16,355
+provided_path,7,4,git-minimal,23.73,355
+provided_path,7,5,imara-histogram,15.50,361
+provided_path,7,6,git-myers,24.25,355
+provided_path,7,7,imara-myers,20.02,355
+render,0,0,lipan-diff,15.08,44
+render,0,1,similar,85.01,44
+render,0,2,git-patience,214.48,44
+render,0,3,imara-histogram,138.75,44
+render,0,4,git-histogram,207.01,44
+render,0,5,imara-myers,120.86,44
+render,0,6,git-minimal,187.55,44
+render,0,7,git-myers,187.80,44
+render,1,0,similar,85.08,44
+render,1,1,imara-histogram,139.35,44
+render,1,2,lipan-diff,14.72,44
+render,1,3,imara-myers,121.40,44
+render,1,4,git-patience,217.44,44
+render,1,5,git-myers,186.17,44
+render,1,6,git-histogram,214.23,44
+render,1,7,git-minimal,187.31,44
+render,2,0,imara-histogram,138.26,44
+render,2,1,imara-myers,122.06,44
+render,2,2,similar,85.01,44
+render,2,3,git-myers,188.32,44
+render,2,4,lipan-diff,15.05,44
+render,2,5,git-minimal,187.12,44
+render,2,6,git-patience,215.19,44
+render,2,7,git-histogram,206.09,44
+render,3,0,imara-myers,122.60,44
+render,3,1,git-myers,186.96,44
+render,3,2,imara-histogram,138.37,44
+render,3,3,git-minimal,186.11,44
+render,3,4,similar,86.16,44
+render,3,5,git-histogram,206.55,44
+render,3,6,lipan-diff,14.98,44
+render,3,7,git-patience,216.52,44
+render,4,0,git-myers,188.16,44
+render,4,1,git-minimal,186.43,44
+render,4,2,imara-myers,121.92,44
+render,4,3,git-histogram,209.61,44
+render,4,4,imara-histogram,147.45,44
+render,4,5,git-patience,215.92,44
+render,4,6,similar,86.83,44
+render,4,7,lipan-diff,14.77,44
+render,5,0,git-minimal,187.19,44
+render,5,1,git-histogram,208.07,44
+render,5,2,git-myers,187.55,44
+render,5,3,git-patience,215.26,44
+render,5,4,imara-myers,121.91,44
+render,5,5,lipan-diff,14.78,44
+render,5,6,imara-histogram,139.39,44
+render,5,7,similar,84.89,44
+render,6,0,git-histogram,210.62,44
+render,6,1,git-patience,216.34,44
+render,6,2,git-minimal,187.65,44
+render,6,3,lipan-diff,14.73,44
+render,6,4,git-myers,188.25,44
+render,6,5,similar,85.45,44
+render,6,6,imara-myers,122.25,44
+render,6,7,imara-histogram,138.34,44
+render,7,0,git-patience,215.69,44
+render,7,1,lipan-diff,14.94,44
+render,7,2,git-histogram,205.91,44
+render,7,3,similar,85.21,44
+render,7,4,git-minimal,187.59,44
+render,7,5,imara-histogram,137.84,44
+render,7,6,git-myers,185.99,44
+render,7,7,imara-myers,121.57,44
+single edit,0,0,lipan-diff,79.05,2
+single edit,0,1,similar,724.39,2
+single edit,0,2,git-patience,2136.05,2
+single edit,0,3,imara-histogram,1047.68,2
+single edit,0,4,git-histogram,1843.31,2
+single edit,0,5,imara-myers,1022.42,2
+single edit,0,6,git-minimal,1884.12,2
+single edit,0,7,git-myers,1696.92,2
+single edit,1,0,similar,709.29,2
+single edit,1,1,imara-histogram,1054.85,2
+single edit,1,2,lipan-diff,76.47,2
+single edit,1,3,imara-myers,951.87,2
+single edit,1,4,git-patience,2174.89,2
+single edit,1,5,git-myers,1564.17,2
+single edit,1,6,git-histogram,1900.78,2
+single edit,1,7,git-minimal,1687.32,2
+single edit,2,0,imara-histogram,1080.69,2
+single edit,2,1,imara-myers,838.94,2
+single edit,2,2,similar,712.27,2
+single edit,2,3,git-myers,1696.57,2
+single edit,2,4,lipan-diff,78.99,2
+single edit,2,5,git-minimal,1711.88,2
+single edit,2,6,git-patience,2340.40,2
+single edit,2,7,git-histogram,1950.20,2
+single edit,3,0,imara-myers,830.93,2
+single edit,3,1,git-myers,1669.70,2
+single edit,3,2,imara-histogram,1746.17,2
+single edit,3,3,git-minimal,1711.13,2
+single edit,3,4,similar,708.14,2
+single edit,3,5,git-histogram,1682.78,2
+single edit,3,6,lipan-diff,78.94,2
+single edit,3,7,git-patience,2248.28,2
+single edit,4,0,git-myers,1652.33,2
+single edit,4,1,git-minimal,1664.18,2
+single edit,4,2,imara-myers,826.02,2
+single edit,4,3,git-histogram,1809.93,2
+single edit,4,4,imara-histogram,1118.98,2
+single edit,4,5,git-patience,2250.58,2
+single edit,4,6,similar,716.58,2
+single edit,4,7,lipan-diff,79.05,2
+single edit,5,0,git-minimal,1679.17,2
+single edit,5,1,git-histogram,1852.19,2
+single edit,5,2,git-myers,1676.93,2
+single edit,5,3,git-patience,2212.78,2
+single edit,5,4,imara-myers,955.92,2
+single edit,5,5,lipan-diff,78.75,2
+single edit,5,6,imara-histogram,1183.32,2
+single edit,5,7,similar,709.38,2
+single edit,6,0,git-histogram,1918.56,2
+single edit,6,1,git-patience,2104.36,2
+single edit,6,2,git-minimal,1590.72,2
+single edit,6,3,lipan-diff,79.02,2
+single edit,6,4,git-myers,1568.97,2
+single edit,6,5,similar,704.41,2
+single edit,6,6,imara-myers,838.08,2
+single edit,6,7,imara-histogram,1294.31,2
+single edit,7,0,git-patience,2110.80,2
+single edit,7,1,lipan-diff,79.09,2
+single edit,7,2,git-histogram,1724.32,2
+single edit,7,3,similar,700.03,2
+single edit,7,4,git-minimal,1518.14,2
+single edit,7,5,imara-histogram,1220.04,2
+single edit,7,6,git-myers,1618.14,2
+single edit,7,7,imara-myers,842.01,2
+terminal,0,0,lipan-diff,487.54,662
+terminal,0,1,similar,1281.42,666
+terminal,0,2,git-patience,227.22,664
+terminal,0,3,imara-histogram,193.63,664
+terminal,0,4,git-histogram,341.26,664
+terminal,0,5,imara-myers,190.16,664
+terminal,0,6,git-minimal,234.69,662
+terminal,0,7,git-myers,236.20,662
+terminal,1,0,similar,1284.79,666
+terminal,1,1,imara-histogram,192.57,664
+terminal,1,2,lipan-diff,501.93,662
+terminal,1,3,imara-myers,187.74,664
+terminal,1,4,git-patience,227.37,664
+terminal,1,5,git-myers,235.28,662
+terminal,1,6,git-histogram,365.13,664
+terminal,1,7,git-minimal,233.93,662
+terminal,2,0,imara-histogram,197.80,664
+terminal,2,1,imara-myers,187.88,664
+terminal,2,2,similar,1282.00,666
+terminal,2,3,git-myers,237.51,662
+terminal,2,4,lipan-diff,479.16,662
+terminal,2,5,git-minimal,232.36,662
+terminal,2,6,git-patience,226.54,664
+terminal,2,7,git-histogram,333.17,664
+terminal,3,0,imara-myers,189.22,664
+terminal,3,1,git-myers,237.54,662
+terminal,3,2,imara-histogram,194.69,664
+terminal,3,3,git-minimal,238.98,662
+terminal,3,4,similar,1282.52,666
+terminal,3,5,git-histogram,326.96,664
+terminal,3,6,lipan-diff,491.82,662
+terminal,3,7,git-patience,226.14,664
+terminal,4,0,git-myers,236.07,662
+terminal,4,1,git-minimal,234.98,662
+terminal,4,2,imara-myers,188.31,664
+terminal,4,3,git-histogram,337.46,664
+terminal,4,4,imara-histogram,194.49,664
+terminal,4,5,git-patience,228.42,664
+terminal,4,6,similar,1273.33,666
+terminal,4,7,lipan-diff,486.99,662
+terminal,5,0,git-minimal,236.87,662
+terminal,5,1,git-histogram,331.54,664
+terminal,5,2,git-myers,239.18,662
+terminal,5,3,git-patience,226.41,664
+terminal,5,4,imara-myers,189.11,664
+terminal,5,5,lipan-diff,485.81,662
+terminal,5,6,imara-histogram,194.22,664
+terminal,5,7,similar,1285.46,666
+terminal,6,0,git-histogram,325.95,664
+terminal,6,1,git-patience,226.26,664
+terminal,6,2,git-minimal,235.07,662
+terminal,6,3,lipan-diff,481.07,662
+terminal,6,4,git-myers,237.06,662
+terminal,6,5,similar,1282.37,666
+terminal,6,6,imara-myers,189.33,664
+terminal,6,7,imara-histogram,187.80,664
+terminal,7,0,git-patience,228.97,664
+terminal,7,1,lipan-diff,493.74,662
+terminal,7,2,git-histogram,330.59,664
+terminal,7,3,similar,1282.66,666
+terminal,7,4,git-minimal,232.95,662
+terminal,7,5,imara-histogram,193.74,664
+terminal,7,6,git-myers,237.19,662
+terminal,7,7,imara-myers,189.56,664
+variable-width replacements,0,0,lipan-diff,27.68,358
+variable-width replacements,0,1,similar,620.98,358
+variable-width replacements,0,2,git-patience,270.03,358
+variable-width replacements,0,3,imara-histogram,1453.01,358
+variable-width replacements,0,4,git-histogram,3163.80,358
+variable-width replacements,0,5,imara-myers,271.94,358
+variable-width replacements,0,6,git-minimal,244.23,358
+variable-width replacements,0,7,git-myers,243.84,358
+variable-width replacements,1,0,similar,627.00,358
+variable-width replacements,1,1,imara-histogram,1469.72,358
+variable-width replacements,1,2,lipan-diff,27.67,358
+variable-width replacements,1,3,imara-myers,269.41,358
+variable-width replacements,1,4,git-patience,269.50,358
+variable-width replacements,1,5,git-myers,244.58,358
+variable-width replacements,1,6,git-histogram,1920.93,358
+variable-width replacements,1,7,git-minimal,242.48,358
+variable-width replacements,2,0,imara-histogram,1473.67,358
+variable-width replacements,2,1,imara-myers,270.93,358
+variable-width replacements,2,2,similar,558.31,358
+variable-width replacements,2,3,git-myers,245.18,358
+variable-width replacements,2,4,lipan-diff,27.71,358
+variable-width replacements,2,5,git-minimal,248.80,358
+variable-width replacements,2,6,git-patience,267.38,358
+variable-width replacements,2,7,git-histogram,3183.49,358
+variable-width replacements,3,0,imara-myers,270.67,358
+variable-width replacements,3,1,git-myers,248.85,358
+variable-width replacements,3,2,imara-histogram,1463.76,358
+variable-width replacements,3,3,git-minimal,241.34,358
+variable-width replacements,3,4,similar,605.18,358
+variable-width replacements,3,5,git-histogram,1932.21,358
+variable-width replacements,3,6,lipan-diff,27.68,358
+variable-width replacements,3,7,git-patience,269.37,358
+variable-width replacements,4,0,git-myers,245.02,358
+variable-width replacements,4,1,git-minimal,245.75,358
+variable-width replacements,4,2,imara-myers,320.15,358
+variable-width replacements,4,3,git-histogram,1913.58,358
+variable-width replacements,4,4,imara-histogram,1465.61,358
+variable-width replacements,4,5,git-patience,268.37,358
+variable-width replacements,4,6,similar,661.05,358
+variable-width replacements,4,7,lipan-diff,27.71,358
+variable-width replacements,5,0,git-minimal,244.17,358
+variable-width replacements,5,1,git-histogram,1959.65,358
+variable-width replacements,5,2,git-myers,247.36,358
+variable-width replacements,5,3,git-patience,267.13,358
+variable-width replacements,5,4,imara-myers,270.40,358
+variable-width replacements,5,5,lipan-diff,27.27,358
+variable-width replacements,5,6,imara-histogram,1476.85,358
+variable-width replacements,5,7,similar,556.42,358
+variable-width replacements,6,0,git-histogram,1922.14,358
+variable-width replacements,6,1,git-patience,271.89,358
+variable-width replacements,6,2,git-minimal,240.26,358
+variable-width replacements,6,3,lipan-diff,27.71,358
+variable-width replacements,6,4,git-myers,247.93,358
+variable-width replacements,6,5,similar,586.73,358
+variable-width replacements,6,6,imara-myers,268.81,358
+variable-width replacements,6,7,imara-histogram,1474.34,358
+variable-width replacements,7,0,git-patience,267.91,358
+variable-width replacements,7,1,lipan-diff,27.73,358
+variable-width replacements,7,2,git-histogram,2113.35,358
+variable-width replacements,7,3,similar,590.48,358
+variable-width replacements,7,4,git-minimal,245.51,358
+variable-width replacements,7,5,imara-histogram,1549.93,358
+variable-width replacements,7,6,git-myers,250.75,358
+variable-width replacements,7,7,imara-myers,285.67,358

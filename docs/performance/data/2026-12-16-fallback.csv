@@ -1,0 +1,145 @@
+case,block,variant,ns,changes
+image,0,original,1464317,1372
+image,0,radius,1408704,1372
+image,0,prune,2736161,1372
+image,1,original,1462012,1372
+image,1,prune,2819882,1372
+image,1,radius,1422141,1372
+image,2,radius,1414889,1372
+image,2,original,1451049,1372
+image,2,prune,2789827,1372
+image,3,radius,1446949,1372
+image,3,prune,2913048,1372
+image,3,original,1531364,1372
+image,4,prune,2777258,1372
+image,4,original,1473132,1372
+image,4,radius,1425247,1372
+image,5,prune,2753350,1372
+image,5,radius,1413413,1372
+image,5,original,1473893,1372
+terminal,0,original,471758,662
+terminal,0,radius,413765,664
+terminal,0,prune,606259,662
+terminal,1,original,487499,662
+terminal,1,prune,601069,662
+terminal,1,radius,400275,664
+terminal,2,radius,413628,664
+terminal,2,original,466679,662
+terminal,2,prune,605329,662
+terminal,3,radius,404607,664
+terminal,3,prune,602184,662
+terminal,3,original,484559,662
+terminal,4,prune,594417,662
+terminal,4,original,472558,662
+terminal,4,radius,419851,664
+terminal,5,prune,598248,662
+terminal,5,radius,403805,664
+terminal,5,original,469637,662
+base64,0,original,35823,134
+base64,0,radius,24839,134
+base64,0,prune,23793,134
+base64,1,original,36163,134
+base64,1,prune,23202,134
+base64,1,radius,24989,134
+base64,2,radius,24424,134
+base64,2,original,35910,134
+base64,2,prune,22720,134
+base64,3,radius,24794,134
+base64,3,prune,23074,134
+base64,3,original,35846,134
+base64,4,prune,23900,134
+base64,4,original,36720,134
+base64,4,radius,24760,134
+base64,5,prune,22426,134
+base64,5,radius,25645,134
+base64,5,original,35812,134
+provided_path,0,original,107997,355
+provided_path,0,radius,52487,355
+provided_path,0,prune,50108,355
+provided_path,1,original,110180,355
+provided_path,1,prune,46696,355
+provided_path,1,radius,52232,355
+provided_path,2,radius,53359,355
+provided_path,2,original,111463,355
+provided_path,2,prune,48458,355
+provided_path,3,radius,53965,355
+provided_path,3,prune,46415,355
+provided_path,3,original,107824,355
+provided_path,4,prune,48103,355
+provided_path,4,original,108831,355
+provided_path,4,radius,52814,355
+provided_path,5,prune,48147,355
+provided_path,5,radius,51393,355
+provided_path,5,original,109683,355
+render,0,original,15037,44
+render,0,radius,15267,44
+render,0,prune,15825,44
+render,1,original,14798,44
+render,1,prune,15136,44
+render,1,radius,15553,44
+render,2,radius,15545,44
+render,2,original,14859,44
+render,2,prune,15496,44
+render,3,radius,15393,44
+render,3,prune,15251,44
+render,3,original,15161,44
+render,4,prune,15444,44
+render,4,original,14810,44
+render,4,radius,16120,44
+render,5,prune,15331,44
+render,5,radius,15686,44
+render,5,original,14765,44
+256 insertions and 256 deletions,0,original,386413,512
+256 insertions and 256 deletions,0,radius,319559,512
+256 insertions and 256 deletions,0,prune,606543,512
+256 insertions and 256 deletions,1,original,388645,512
+256 insertions and 256 deletions,1,prune,584425,512
+256 insertions and 256 deletions,1,radius,329738,512
+256 insertions and 256 deletions,2,radius,320042,512
+256 insertions and 256 deletions,2,original,387609,512
+256 insertions and 256 deletions,2,prune,586948,512
+256 insertions and 256 deletions,3,radius,323657,512
+256 insertions and 256 deletions,3,prune,641637,512
+256 insertions and 256 deletions,3,original,387493,512
+256 insertions and 256 deletions,4,prune,587772,512
+256 insertions and 256 deletions,4,original,428631,512
+256 insertions and 256 deletions,4,radius,319320,512
+256 insertions and 256 deletions,5,prune,684064,512
+256 insertions and 256 deletions,5,radius,344055,512
+256 insertions and 256 deletions,5,original,387163,512
+move first 256 lines to end,0,original,584114,512
+move first 256 lines to end,0,radius,520788,512
+move first 256 lines to end,0,prune,1142186,512
+move first 256 lines to end,1,original,621805,512
+move first 256 lines to end,1,prune,1154857,512
+move first 256 lines to end,1,radius,521863,512
+move first 256 lines to end,2,radius,517540,512
+move first 256 lines to end,2,original,580667,512
+move first 256 lines to end,2,prune,1144415,512
+move first 256 lines to end,3,radius,527244,512
+move first 256 lines to end,3,prune,1147409,512
+move first 256 lines to end,3,original,577292,512
+move first 256 lines to end,4,prune,1144979,512
+move first 256 lines to end,4,original,592567,512
+move first 256 lines to end,4,radius,513755,512
+move first 256 lines to end,5,prune,1205896,512
+move first 256 lines to end,5,radius,512640,512
+move first 256 lines to end,5,original,583269,512
+all changed,0,original,37335,8192
+all changed,0,radius,37503,8192
+all changed,0,prune,275623,8192
+all changed,1,original,36756,8192
+all changed,1,prune,272964,8192
+all changed,1,radius,41790,8192
+all changed,2,radius,37749,8192
+all changed,2,original,36694,8192
+all changed,2,prune,278308,8192
+all changed,3,radius,37950,8192
+all changed,3,prune,294602,8192
+all changed,3,original,37040,8192
+all changed,4,prune,270388,8192
+all changed,4,original,36779,8192
+all changed,4,radius,37754,8192
+all changed,5,prune,270409,8192
+all changed,5,radius,37704,8192
+all changed,5,original,36625,8192

@@ -1,5 +1,8 @@
 # Measuring diffs
 
+See the [experiment index](docs/performance/README.md) for prior decisions,
+rejected approaches and open questions.
+
 Run the separate comparison package on an idle machine with a release build.
 
 ```sh
@@ -10,8 +13,10 @@ cargo run --release --locked -- /path/to/old /path/to/new
 ```
 
 Each operation gets one warmup and 25 timed samples. Timings are medians,
-excluding source loading. Both line comparisons tokenize each input, compute
-a diff and visit every token. They can choose different valid alignments.
+excluding source loading. The full line comparisons start from source
+text, compute a diff and visit every token. They cover lipan-diff, similar
+and both Histogram and Myers in imara-diff. They can choose different
+valid alignments.
 The instrumented build also counts allocations and reallocations for one
 warm call. Requested bytes are cumulative allocator requests. They do not
 measure peak resident memory. Use the uninstrumented binary for timings.
@@ -19,6 +24,38 @@ measure peak resident memory. Use the uninstrumented binary for timings.
 `cargo test --locked` from `benchmarks/` compares exact-mode edit distances
 against similar's RawMyers algorithm. It also checks reconstruction across
 mixed line endings, Unicode and empty inputs.
+
+## Compare with Git
+
+The [eight-engine study](docs/performance/2026-12-16-engines.md) uses
+[Git 2.56.1](https://github.com/git/git/tree/03b41523c576f26ad34085378717a0c1b287470f)
+in a separate C executable. No Git code is linked into the Rust project.
+The optional Linux run needs Python 3.10+, Git 2.56.1, a C compiler,
+GNU make and zlib development headers. Set FRAMEWORK to a tui-lipan
+checkout with the four revisions in [real framework revisions](#real-framework-revisions).
+From the lipan-diff repository root run
+
+```bash
+export FRAMEWORK=../tui-lipan
+work=$(mktemp -d)
+git clone --depth 1 --branch v2.56.1 https://github.com/git/git.git "$work/git"
+make -C "$work/git" -j4 CFLAGS=-O3 NO_GETTEXT=YesPlease NO_CURL=YesPlease \
+  NO_OPENSSL=YesPlease NO_RUST=YesPlease libgit.a
+cc -Wall -Wextra -Werror -O3 -I"$work/git" benchmarks/xdiff.c \
+  "$work/git/libgit.a" -lz -lpthread -o "$work/xdiff"
+cargo build --manifest-path benchmarks/Cargo.toml --release --locked
+taskset -c 11 python3 benchmarks/compare.py \
+  benchmarks/target/release/diff-comparison "$work/xdiff" "$FRAMEWORK" \
+  > "$work/engines.csv"
+```
+
+Choose an available CPU on your host. The runner exports the generated
+fixtures and reads the real revisions via `git show` in a temporary
+directory. It checks Git change counts with `git diff --no-index` and
+writes one CSV row per process. Group by case and engine and take the
+median of the eight `median_us` values. Keep the CSV if useful, then
+remove the disposable build directory. Use the same compiler and machine
+for both sides of any new comparison.
 
 ## Paired Linux measurements
 
@@ -29,9 +66,9 @@ we alternated build order across ten pairs of processes and took the
 median of the ten process medians. Ratios divide the two lipan-diff
 medians. The similar column uses the optimized build's comparison run.
 
-To rerun the baseline, check out tag `v0.1.0` in a separate worktree,
-copy the current `benchmarks/src/` into it, and use the commands above
-in both worktrees. Run the uninstrumented executables on the same core.
+To reproduce this historical pair, use separate worktrees at `e4d0226`
+and `v0.1.0`. Copy `benchmarks/src/` from `e4d0226` into the release
+worktree. Run the Rust-only commands in each worktree. Run the uninstrumented executables on the same core.
 The benchmark verifies replay outside the timed region.
 
 ### Full line comparison
