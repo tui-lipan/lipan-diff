@@ -414,6 +414,20 @@ impl Document {
                 new: 0..count,
             };
         }
+        // The aligner trims identical neighbors from both ends. If an
+        // isolated replacement still differs, it would emit the same edit.
+        if let [edit] = &self.changes[first..last]
+            && edit.new == delta.old
+            && edit.old.len() == 1
+            && delta.old.len() == 1
+            && delta.new.len() == 1
+            && self.base.line(edit.old.start) != self.current.line(edit.new.start)
+        {
+            return Edit {
+                old: lo..hi,
+                new: lo..hi,
+            };
+        }
         // Map the two unchanged boundaries back through the adjacent
         // edits. This handles insertions and deletions at a boundary too.
         let left = if first > 0 {

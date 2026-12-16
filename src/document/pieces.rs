@@ -36,13 +36,16 @@ impl Span {
     }
 
     fn edit(&mut self, range: Range<usize>, text: &str) -> Option<bool> {
-        let data = Arc::get_mut(&mut self.data)?;
-        if data.count() == 1
+        if range.start > 0
+            && range.end < self.bytes
+            && self.data.count() == 1
+            && let Some(data) = Arc::get_mut(&mut self.data)
             && let Source::Local(line) = &mut data.source
             && line.as_bytes()[range.start - 1] != b'\r'
-            && !line[range.clone()].contains(['\n', '\r'])
+            && let Some(old) = line.get(range.clone())
+            && !old.contains(['\n', '\r'])
         {
-            if &line[range.clone()] == text {
+            if old == text {
                 return Some(false);
             }
             line.replace_range(range, text);
@@ -128,20 +131,10 @@ impl Pieces {
         if range.start > range.end {
             return Err(InvalidRange);
         }
-        let (mut first, offset) = self.tree.locate(range.start)?;
-        let (last, end_offset) = if range.is_empty() {
-            (first, offset)
-        } else {
-            self.tree.locate(range.end)?
-        };
-        // The common typing case owns a single row. Keep its allocation
-        // while edits stay inside the row and away from CRLF boundaries.
-        if first == last
-            && offset > 0
-            && !text.contains(['\n', '\r'])
-            && let Some(changed) = self
-                .tree
-                .edit_line(first, |span| span.edit(offset..end_offset, text))
+        // A single descent can validate and patch an owned row. Misses
+        // use the general path, including its UTF-8 and bounds checks.
+        if !text.contains(['\n', '\r'])
+            && let Some((first, changed)) = self.tree.edit_line(range.clone(), text)
         {
             if !changed {
                 return Ok(None);
@@ -152,6 +145,12 @@ impl Pieces {
                 new: first..first + 1,
             }));
         }
+        let (mut first, offset) = self.tree.locate(range.start)?;
+        let (last, end_offset) = if range.is_empty() {
+            (first, offset)
+        } else {
+            self.tree.locate(range.end)?
+        };
         let mut body = String::new();
         // An insertion can extend an unterminated last row or turn a
         // preceding lone CR into CRLF. Include that boundary in the scan.

@@ -274,3 +274,32 @@ fn undoing_temporary_rows_rejoins_shared_slices_with_other_edits_active() {
     assert!(doc.index_bytes() < initial + 1024);
     check(&doc);
 }
+
+#[test]
+fn isolated_rewrites_validate_owned_rows_and_undo_after_a_line_shift() {
+    let base: String = (0..32).map(|i| format!("row {i:02}\n")).collect();
+    let mut doc = Document::new(base.clone(), base.clone());
+    doc.replace_range(0..0, "added\n").unwrap();
+    let at = doc.current().find("15").unwrap();
+    doc.replace_range(at..at + 2, "π").unwrap();
+    let prior = doc.edits().to_vec();
+    assert_eq!(prior[1].old, 15..16);
+    assert_eq!(prior[1].new, 16..17);
+    for range in [at + 1..at + 1, at..at + 1, at..usize::MAX] {
+        assert_eq!(doc.replace_range(range, "x"), Err(lipan_diff::InvalidRange));
+        assert_eq!(doc.edits(), prior);
+        assert_eq!(doc.new_line(16), Some("row π\n"));
+    }
+    let dirty = doc.replace_range(at..at + 2, "長").unwrap();
+    assert_eq!(dirty.old, 14..19);
+    assert_eq!(dirty.old, dirty.new);
+    assert_eq!(doc.edits(), prior);
+    assert_eq!(doc.new_line(16), Some("row 長\n"));
+    check(&doc);
+    doc.replace_range(at..at + 3, "15").unwrap();
+    assert_eq!(doc.edits(), &prior[..1]);
+    doc.replace_range(0..6, "").unwrap();
+    assert!(doc.edits().is_empty());
+    assert_eq!(doc.current(), base);
+    check(&doc);
+}

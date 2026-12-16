@@ -111,12 +111,13 @@ place. Read visible rows with `new_line`. The first `current()` after an
 edit may join and cache the entire string. Switching back to a complete
 snapshot with `update` can also rebuild the line index.
 
-Changes to the line or edit count can shift later cached edits. When all
-changes form one inserted block, edits inside it preserve every baseline
-match and can resize the block directly. Other large changes can require
-substantial realignment. Distant alignments remain stable, so repeated
-text may align differently from a fresh comparison. Call `rebuild` to
-discard those historical choices.
+Editing an isolated replacement keeps its cached edit when the row
+still differs from the baseline. Changes to the line or edit count can
+shift later cached edits. When all changes form one inserted block,
+edits inside it preserve every baseline match and can resize the block
+directly. Other large changes can require substantial realignment.
+Distant alignments remain stable, so repeated text may align differently
+from a fresh comparison. Call `rebuild` to discard those historical choices.
 
 ## Highlight changes within lines
 

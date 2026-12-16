@@ -31,6 +31,24 @@ fn find<T>(items: &[T], mut line: usize, lines: impl Fn(&T) -> usize) -> (usize,
     (items.len(), line)
 }
 
+// Return the child index, lines preceding it and byte within it.
+fn by_byte<T>(
+    items: &[T],
+    mut byte: usize,
+    size: impl Fn(&T) -> (usize, usize),
+) -> Option<(usize, usize, usize)> {
+    let mut lines = 0;
+    for (i, item) in items.iter().enumerate() {
+        let (n, bytes) = size(item);
+        if byte < bytes {
+            return Some((i, lines, byte));
+        }
+        lines += n;
+        byte -= bytes;
+    }
+    None
+}
+
 impl Tree {
     pub fn leaf(spans: Vec<Span>) -> Self {
         let mut node = Self {
@@ -103,63 +121,50 @@ impl Tree {
         }
     }
 
-    pub fn locate(&self, mut byte: usize) -> Result<(usize, usize), InvalidRange> {
+    pub fn locate(&self, byte: usize) -> Result<(usize, usize), InvalidRange> {
         if byte == self.bytes {
             return Ok((self.lines, 0));
         }
-        let mut line = 0;
         match &self.entries {
             Entries::Branch(children) => {
-                for child in children {
-                    if byte < child.bytes {
-                        let (row, offset) = child.locate(byte)?;
-                        return Ok((line + row, offset));
-                    }
-                    line += child.lines;
-                    byte -= child.bytes;
-                }
+                let (i, lines, local) =
+                    by_byte(children, byte, |c| (c.lines, c.bytes)).ok_or(InvalidRange)?;
+                let (row, offset) = children[i].locate(local)?;
+                Ok((lines + row, offset))
             }
             Entries::Leaf(spans) => {
-                for span in spans {
-                    if byte < span.bytes {
-                        let pos = span.data.starts[span.rows.start] + byte;
-                        if !span.data.source.is_char_boundary(pos) {
-                            return Err(InvalidRange);
-                        }
-                        let starts = &span.data.starts[span.rows.clone()];
-                        let row = starts.partition_point(|&offset| offset <= pos) - 1;
-                        return Ok((line + row, pos - starts[row]));
-                    }
-                    line += span.rows.len();
-                    byte -= span.bytes;
+                let (i, lines, local) =
+                    by_byte(spans, byte, |s| (s.rows.len(), s.bytes)).ok_or(InvalidRange)?;
+                let span = &spans[i];
+                let pos = span.data.starts[span.rows.start] + local;
+                if !span.data.source.is_char_boundary(pos) {
+                    return Err(InvalidRange);
                 }
+                let starts = &span.data.starts[span.rows.clone()];
+                let row = starts.partition_point(|&offset| offset <= pos) - 1;
+                Ok((lines + row, pos - starts[row]))
             }
         }
-        Err(InvalidRange)
     }
 
     // Only the byte total can change when editing an owned row in place.
-    pub fn edit_line(
-        &mut self,
-        line: usize,
-        edit: impl FnOnce(&mut Span) -> Option<bool>,
-    ) -> Option<bool> {
+    pub fn edit_line(&mut self, range: Range<usize>, text: &str) -> Option<(usize, bool)> {
         match &mut self.entries {
             Entries::Leaf(spans) => {
-                let (i, _) = find(spans, line, |s| s.rows.len());
+                let (i, lines, local) = by_byte(spans, range.start, |s| (s.rows.len(), s.bytes))?;
                 let span = &mut spans[i];
                 let old = span.bytes;
-                let changed = edit(span)?;
+                let changed = span.edit(local..local + range.len(), text)?;
                 self.bytes = self.bytes - old + span.bytes;
-                Some(changed)
+                Some((lines, changed))
             }
             Entries::Branch(children) => {
-                let (i, local) = find(children, line, |c| c.lines);
+                let (i, lines, local) = by_byte(children, range.start, |c| (c.lines, c.bytes))?;
                 let child = &mut children[i];
                 let old = child.bytes;
-                let changed = child.edit_line(local, edit)?;
+                let (row, changed) = child.edit_line(local..local + range.len(), text)?;
                 self.bytes = self.bytes - old + child.bytes;
-                Some(changed)
+                Some((lines + row, changed))
             }
         }
     }
