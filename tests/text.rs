@@ -113,6 +113,9 @@ fn git_applies_records_byte_for_byte_in_disposable_directories() {
             let result = Command::new("git")
                 .current_dir(&dir)
                 .args([
+                    // Preserve fixture bytes even if Git defaults to CRLF checkout.
+                    "-c",
+                    "core.autocrlf=false",
                     "apply",
                     "--unidiff-zero",
                     "--whitespace=nowarn",
