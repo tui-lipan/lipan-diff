@@ -1,0 +1,111 @@
+use lipan_diff::{Change, Edit, compare, edits, lines, minimal_edits, words};
+
+fn distance<T: Eq>(a: &[T], b: &[T]) -> usize {
+    let mut previous: Vec<_> = (0..=b.len()).collect();
+    let mut next = vec![0; b.len() + 1];
+    for (i, left) in a.iter().enumerate() {
+        next[0] = i + 1;
+        for (j, right) in b.iter().enumerate() {
+            next[j + 1] = if left == right {
+                previous[j]
+            } else {
+                next[j].min(previous[j + 1]) + 1
+            };
+        }
+        std::mem::swap(&mut previous, &mut next);
+    }
+    previous[b.len()]
+}
+
+fn verify<T: Eq + std::fmt::Debug>(a: &[T], b: &[T], edits: &[Edit]) -> usize {
+    let (mut x, mut y, mut count) = (0, 0, 0);
+    for e in edits {
+        assert!(!e.old.is_empty() || !e.new.is_empty());
+        assert_eq!(&a[x..e.old.start], &b[y..e.new.start]);
+        (x, y) = (e.old.end, e.new.end);
+        count += e.old.len() + e.new.len();
+    }
+    assert_eq!(&a[x..], &b[y..]);
+    count
+}
+
+#[test]
+fn short_sequences_match_independent_distance_oracle() {
+    let cases: Vec<Vec<u8>> = (1u32..256)
+        .map(|v| (0..v.ilog2()).map(|i| ((v >> i) & 1) as u8).collect())
+        .collect();
+    for a in &cases {
+        for b in &cases {
+            assert_eq!(verify(a, b, &edits(a, b)), distance(a, b), "{a:?} {b:?}");
+        }
+    }
+}
+
+#[test]
+fn large_inputs_and_unbalanced_lengths() {
+    let mut seed = 10007u64;
+    let mut sequence = |n: usize, alphabet: usize| {
+        (0..n)
+            .map(|_| {
+                seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+                (seed >> 32) as usize % alphabet
+            })
+            .collect::<Vec<_>>()
+    };
+    for &(n, m, k) in &[
+        (600, 800, 3),
+        (1300, 15, 7),
+        (100, 1000, 11),
+        (620, 400, 300),
+        (700, 800, 100000),
+    ] {
+        let a = sequence(n, k);
+        let b = sequence(m, k);
+        let best = distance(&a, &b);
+        assert_eq!(verify(&a, &b, &minimal_edits(&a, &b)), best);
+        assert!(verify(&a, &b, &edits(&a, &b)) >= best);
+    }
+    for _ in 0..800 {
+        let a = sequence(57, 7);
+        let b = sequence(118, 7);
+        assert_eq!(verify(&a, &b, &edits(&a, &b)), distance(&a, &b));
+    }
+}
+
+#[test]
+fn repeated_context_and_sparse_swaps() {
+    let mut a = vec![0; 100_000];
+    let mut b = vec![2; 100_000];
+    for i in (0..100_000).step_by(5) {
+        a[i] = 1;
+        b[i + 1] = 1;
+    }
+    assert_eq!(verify(&a, &b, &edits(&a, &b)), 160000);
+    let mut a: Vec<_> = (0..20_000).collect();
+    let b = a.clone();
+    a[..500].reverse();
+    a[18000..].reverse();
+    assert_eq!(verify(&a, &b, &edits(&a, &b)), 4996);
+}
+
+#[test]
+fn borrowed_token_streams_keep_line_endings_and_order() {
+    let a = "\rα\r\n\nold\nlast";
+    let b = "\rα\r\n\nnew\nlast";
+    assert_eq!(lines(a), ["\r", "α\r\n", "\n", "old\n", "last"]);
+    assert_eq!(words(" 📦箱\u{a0}\tπ"), [" ", "📦箱", "\u{a0}\t", "π"]);
+    let mut changes = Vec::new();
+    compare(&lines(a), &lines(b), |k, t| changes.push((k, t)));
+    assert_eq!(
+        changes[3..5],
+        [(Change::Delete, "old\n"), (Change::Insert, "new\n")]
+    );
+    for (omit, expected) in [(Change::Insert, a), (Change::Delete, b)] {
+        let source: String = changes
+            .iter()
+            .filter(|(k, _)| *k != omit)
+            .map(|(_, s)| *s)
+            .collect();
+        assert_eq!(source, expected);
+    }
+}

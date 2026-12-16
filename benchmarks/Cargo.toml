@@ -1,0 +1,10 @@
+[package]
+name = "diff-comparison"
+edition = "2024"
+version = "0.0.0"
+publish = false
+
+[dependencies]
+lipan-diff = { path = ".." }
+similar = "=3.3.0"
+stats_alloc = {version = "0.1.10", optional = true}

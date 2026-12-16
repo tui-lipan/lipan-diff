@@ -1,0 +1,20 @@
+[package]
+name = "lipan-diff"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+description = "Bounded-memory text and token diffs, incremental edits and unified patches"
+repository = "https://github.com/tui-lipan/lipan-diff"
+license = "MIT OR Apache-2.0"
+categories = ["algorithms", "text-processing"]
+keywords = ["diff", "patch", "myers", "editor", "incremental"]
+include = ["src/**", "tests/**", "README.md", "LICENSE-*", "Cargo.toml", "Cargo.lock"]
+
+[features]
+graphemes = ["dep:unicode-segmentation"]
+
+[dependencies]
+unicode-segmentation = { version = "1.13.3", optional = true }
+
+[package.metadata.docs.rs]
+all-features = true

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo fmt --all -- --check
+cargo fmt --manifest-path benchmarks/Cargo.toml -- --check
+cargo build --locked
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo test --locked --all-features --release
+RUSTDOCFLAGS="-D warnings" cargo doc --all-features --locked --no-deps
+git diff --check
+git diff --cached --check
+tree=$(cargo tree --locked --edges normal,build --prefix none)
+if [[ $(printf '%s\n' "$tree" | wc -l) -ne 1 ]]; then
+    echo "The default library must have no runtime or build dependencies." >&2
+    exit 1
+fi
+cargo test --locked --manifest-path benchmarks/Cargo.toml
