@@ -133,9 +133,13 @@ fn unique_section_markers_survive_distant_reordering() {
 fn line_distance(old: &[&str], new: &[&str]) -> usize {
     let (a, b) = (old.concat(), new.concat());
     let (mut left, mut right) = (old.iter().copied(), new.iter().copied());
+    let mut split = Vec::new();
+    compare(old, new, |kind, line| split.push((kind, line)));
+    let mut split = split.into_iter();
     let mut count = 0;
     let mut inserting = false;
     compare_lines(&a, &b, |kind, line| {
+        assert_eq!(split.next(), Some((kind, line)));
         if kind != Change::Insert {
             assert_eq!(left.next(), Some(line));
         }
@@ -146,7 +150,7 @@ fn line_distance(old: &[&str], new: &[&str]) -> usize {
         inserting = kind == Change::Insert;
         count += usize::from(kind != Change::Equal);
     });
-    assert!(left.next().is_none() && right.next().is_none());
+    assert!(left.next().is_none() && right.next().is_none() && split.next().is_none());
     count
 }
 
@@ -237,5 +241,37 @@ fn one_sided_edits_keep_every_token_in_the_shorter_sequence() {
     let b: Vec<_> = a.iter().flat_map(|&v| [8, v, 9]).collect();
     for (old, new) in [(&a, &b), (&b, &a)] {
         assert_eq!(verify(old, new, &edits(old, new)), b.len() - a.len());
+    }
+}
+
+#[test]
+fn line_boundaries_across_word_and_block_edges() {
+    // All eight bit positions, including runs of adjacent LFs. A vertical
+    // tab next to LF can look like a second match in a borrowing byte mask.
+    for pattern in 0..256 {
+        let block: String = (0..8)
+            .map(|i| {
+                if pattern & (1 << i) == 0 {
+                    '\n'
+                } else {
+                    '\u{b}'
+                }
+            })
+            .collect();
+        let text = format!("{block}é\n\n尾");
+        assert_eq!(lines(&text), text.split_inclusive('\n').collect::<Vec<_>>());
+    }
+    for pad in 0..=128 {
+        let prefix = "a".repeat(pad);
+        for ending in ["\r", "\r\n", "\n"] {
+            let first = format!("{prefix}{ending}");
+            let second = format!("{}\n", "雪".repeat(32));
+            let input = format!("{first}{second}end\r");
+            assert_eq!(lines(&input), [first.as_str(), second.as_str(), "end\r"]);
+            assert_eq!(
+                lines(&format!("{first}{second}")),
+                [first.as_str(), second.as_str()]
+            );
+        }
     }
 }

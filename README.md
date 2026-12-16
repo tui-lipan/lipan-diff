@@ -37,15 +37,26 @@ all deletions before insertions.
 `old` in the original sequence with `new` in the updated sequence. Indices
 are zero-based, half-open and refer to the unmodified inputs.
 
-For local changes the solver follows edit frontiers from both ends.
+For pure insertions or deletions the solver can verify that the shorter
+sequence is a subsequence and emit edits in linear time. For other local
+changes it follows edit frontiers from both ends.
 Distant changes can use sparse matching on low-frequency tokens. On dense
 repeated input it may choose a longer alignment to limit work. Use
 `minimal_edits` for a shortest insertion and deletion script when quadratic
-time is acceptable. Both modes use linear auxiliary space.
+time is acceptable. Exact mode can also use sparse matching when every
+matching pair fits the work budget. This can trade extra scratch memory
+for time. Both modes use linear auxiliary space.
 
 For large files, `compare_lines(old, new, callback)` visits the shared
 prefix and suffix directly. The callback receives the same `Change` values
 and line slices as `compare` with pre-split lines.
+
+For isolated replacements, both functions check whether any deleted token
+also occurs among the inserted tokens. If there is no overlap, the equal
+rows already form a longest common subsequence. On LF and CRLF files
+`compare_lines` can verify this while storing only the changed rows and
+the ranges between them. Shifts and ambiguous replacements still use the
+general solver.
 
 ## Maintain a working copy
 
