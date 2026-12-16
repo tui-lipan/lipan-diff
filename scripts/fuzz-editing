@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Stable Rust, host-only coverage instrumentation. Keep build scripts and
+# the C++ libFuzzer runtime outside the instrumented target.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+host=$(rustc -vV | sed -n 's/^host: //p')
+target_dir="${CARGO_TARGET_DIR:-$PWD/fuzz/target}"
+export RUSTFLAGS="-Cpasses=sancov-module -Cllvm-args=-sanitizer-coverage-level=3 -Cllvm-args=-sanitizer-coverage-trace-compares -Cllvm-args=-sanitizer-coverage-inline-8bit-counters -Cllvm-args=-sanitizer-coverage-pc-table -Cforce-frame-pointers=yes"
+cargo build --manifest-path fuzz/Cargo.toml --release --locked --target "$host" --target-dir "$target_dir"
+target="${FUZZ_TARGET:-editing}"
+mkdir -p "fuzz/corpus/$target" fuzz/artifacts
+exec "$target_dir/$host/release/$target" "fuzz/corpus/$target" -artifact_prefix=fuzz/artifacts/ \
+    -max_len=513 -timeout=8 -runs=100000 -seed=4117 "$@"

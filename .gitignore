@@ -1,2 +1,5 @@
 /target/
 /benchmarks/target/
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/

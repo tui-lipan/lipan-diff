@@ -9,7 +9,31 @@ scripts/check
 
 The check verifies formatting, Clippy, debug and release tests, rustdoc,
 the dependency boundary and the independent comparison package. CI also
-checks WebAssembly and runs the tests on both Linux and Windows.
+checks WebAssembly and runs native tests on Linux, Windows and macOS.
+Stable runners exercise retained memory under repeated edits.
+
+## Fuzz editing sessions
+
+The regular tests include a deterministic mixed-session smoke test.
+For the coverage-guided targets, use Linux with Rust and a C++ compiler.
+The separate `fuzz` package keeps libFuzzer out of the library.
+
+```bash
+scripts/fuzz-editing -runs=1000000
+FUZZ_TARGET=indexed scripts/fuzz-editing -runs=100000 -max_len=128
+```
+
+The first target compares UTF-8 byte edits, invalid ranges, snapshot
+updates, clones, rebuilds and visible rows with a string and an independent
+line splitter. The second compares an indexed history against an eager
+slice reader with 384 initial edits. Both run with assertions and overflow
+checks enabled. The script uses LLVM coverage on stable Rust. It does
+not enable AddressSanitizer. Inputs grow in `fuzz/corpus/<target>` and
+failures go to `fuzz/artifacts`. Pass a failing input path to the same
+command to replay it. Turn a minimized failure into a regression test.
+
+## Measurements
+
 Use [the benchmark guide](BENCHMARKS.md) for performance changes.
 Check the [experiment index](docs/performance/README.md) before tuning and
 follow its recording guide for new evidence.

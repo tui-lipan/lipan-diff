@@ -1,0 +1,30 @@
+[package]
+name = "lipan-diff-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+lipan-diff = { path = ".." }
+libfuzzer-sys = "0.4.13"
+
+[[bin]]
+name = "editing"
+path = "fuzz_targets/editing.rs"
+test = false
+doc = false
+bench = false
+
+[profile.release]
+debug-assertions = true
+overflow-checks = true
+
+[[bin]]
+name = "indexed"
+path = "fuzz_targets/indexed.rs"
+test = false
+doc = false
+bench = false
