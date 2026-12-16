@@ -221,3 +221,26 @@ fn snapshot_blocks_round_back_to_scalar_and_crlf_boundaries() {
         check(&doc);
     }
 }
+
+#[test]
+fn edits_confined_to_an_insertion_keep_its_unchanged_neighbors() {
+    let base = "head\ntail\n";
+    let mut working = format!("head\n{}tail\n", "item\n".repeat(4096));
+    let mut doc = Document::new(base, working.clone());
+    let at = working.find("tail").unwrap();
+    let dirty = doc.replace_range(at..at, "more\r\n").unwrap();
+    working.insert_str(at, "more\r\n");
+    assert_eq!(dirty.old, 1..4098);
+    assert_eq!(dirty.new, 1..4099);
+    assert_eq!(doc.edits()[0].old, 1..1);
+    assert_eq!(doc.edits()[0].new, 1..4098);
+    check(&doc);
+    working.replace_range(5..15, "different\n");
+    doc.update(working.clone());
+    assert_eq!(doc.edits()[0].new, 1..4097);
+    check(&doc);
+    let at = working.find("tail").unwrap();
+    doc.replace_range(5..at, "").unwrap();
+    assert_eq!(doc.current(), base);
+    assert!(doc.edits().is_empty());
+}

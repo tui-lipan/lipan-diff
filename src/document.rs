@@ -380,6 +380,24 @@ impl Document {
         let count = self.current.count();
         let mut lo = delta.old.start.saturating_sub(2);
         let mut hi = previous_count.min(delta.old.end.saturating_add(2));
+        // A change confined to the only inserted run cannot disturb
+        // any baseline match. Resize that run without scanning it again.
+        if let [insert] = self.changes.as_mut_slice()
+            && insert.old.is_empty()
+            && insert.new.start <= delta.old.start
+            && delta.old.end <= insert.new.end
+        {
+            lo = lo.min(insert.new.start);
+            hi = hi.max(insert.new.end);
+            insert.new.end = count - (previous_count - insert.new.end);
+            if insert.new.is_empty() {
+                self.changes.clear();
+            }
+            return Edit {
+                old: lo..hi,
+                new: lo..count - (previous_count - hi),
+            };
+        }
         let first = self.changes.partition_point(|e| e.new.end < lo);
         let last = self.changes.partition_point(|e| e.new.start <= hi);
         if first < last {

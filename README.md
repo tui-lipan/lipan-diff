@@ -109,8 +109,9 @@ Range edits share unchanged pieces and their line indices. Read visible
 rows with `new_line`. The first `current()` after an edit may join and
 cache the entire string. Switching back to a complete snapshot with
 `update` can also rebuild the line index. Range edits can shift later
-pieces and cached edits. Large touched change blocks can require
-substantial realignment. Distant alignments remain stable, so repeated
+pieces and cached edits. When all changes form one inserted block,
+edits inside it preserve every baseline match and can resize the block
+directly. Other large changes can require substantial realignment. Distant alignments remain stable, so repeated
 text may align differently from a fresh comparison. Call `rebuild` to
 discard those historical choices.
 
