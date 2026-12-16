@@ -2,6 +2,8 @@ mod cases;
 mod editing;
 mod engines;
 mod fragmented;
+mod replay;
+mod soak;
 
 use engines::{ENGINES, verify, visit};
 use lipan_diff::{Change, Document};
@@ -66,6 +68,8 @@ fn main() {
         )
     };
     match args.as_slice() {
+        [flag, path, mode] if flag == "--replay" => return replay::run(path, mode),
+        [flag, case, count] if flag == "--soak" => return soak::run(case, count.parse().unwrap()),
         [flag, case, count] if flag == "--fragmented" => {
             return fragmented::run(case, count.parse().unwrap());
         }
@@ -82,7 +86,7 @@ fn main() {
         [flag, engine, a, b] if flag == "--engine" => return files(a, b, &[engine]),
         [] => (),
         _ => panic!(
-            "expected [--engine NAME] OLD NEW, --editing CASE ENGINE, --fragmented CASE COUNT, --export NEW_DIR, or no arguments"
+            "expected [--engine NAME] OLD NEW, --editing CASE ENGINE, --fragmented CASE COUNT, --soak CASE COUNT, --replay TRACE MODE, --export NEW_DIR, or no arguments"
         ),
     }
     cases::run(|name, a, b| sample(name, a, b, &ENGINES));

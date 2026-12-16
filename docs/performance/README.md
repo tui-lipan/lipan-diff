@@ -20,6 +20,7 @@ decision, evidence and conditions for trying an idea again. Use the
 | Repeated editing sessions | Share offsets and reuse untouched pieces when byte ranges are known | [Range edits, full snapshots and retained imara](2026-12-16-editing.md) |
 | Thousands of scattered changes | Keep relative line and byte counts in a balanced piece tree | [Rewrites, newline shifts, saves and live memory](2026-12-16-piece-tree.md) |
 | Line shifts and viewport queries | Store relative line counts for long histories and preserve eager full reads | [Read frequency, timing and memory](2026-12-16-relative-edits.md) |
+| Recorded sessions and memory retention | Release oversized local buffers after large deletions | [Latency, retention, soak and fuzz tests](2026-12-16-hardening.md) |
 
 ## Open questions
 
@@ -30,11 +31,11 @@ decision, evidence and conditions for trying an idea again. Use the
 2. **Can small comparisons spend less on the index?** The trace now
    reuses storage across gaps. Investigate asymmetric gaps such as
    `source-files.c` and measure both peak space and comparison latency.
-3. **What does a real editor read after a line split?** Capture the
-   distribution of viewport sizes, full reads and changes per frame.
-   Include index construction, switching costs, retained source storage
-   and tail latency. Compare it with the synthetic
-   [read patterns](2026-12-16-relative-edits.md#results).
+3. **What does a real editor read after a line split?** The
+   [recorded traces](2026-12-16-hardening.md) contain real edits with
+   simulated reads. Capture viewport sizes and full reads per frame
+   from an editor. Include promotion, switching costs and time spent
+   copying the remaining text when a large deletion releases storage.
 4. **Do the rankings transfer?** Freeze new revision pairs outside the
    current Git and tui-lipan corpus before tuning. Include small files,
    generated code, repeated text, CRLF and missing final newlines. Repeat on ARM and Windows.

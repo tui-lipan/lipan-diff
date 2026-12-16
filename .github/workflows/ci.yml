@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         rust: ["1.96", stable]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,6 +24,16 @@ jobs:
           components: clippy, rustfmt
       - run: bash scripts/check
       - run: cargo package --locked
+      - name: Check retained allocations on the native runner
+        if: matrix.rust == 'stable'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --manifest-path benchmarks/Cargo.toml --release --locked --features stats_alloc
+          bin=benchmarks/target/release/diff-comparison
+          "$bin" --soak cycle 25000
+          "$bin" --soak paste 25
+          "$bin" --soak line 25
 
   portability:
     runs-on: ubuntu-latest
@@ -38,3 +48,8 @@ jobs:
           targets: wasm32-unknown-unknown
       - run: cargo check --locked --target wasm32-unknown-unknown --all-features
       - run: cargo clippy --locked --manifest-path benchmarks/Cargo.toml --all-features -- -D warnings
+      - name: Fuzz byte edits and relative positions
+        run: |
+          set -euo pipefail
+          bash scripts/fuzz-editing -runs=25000
+          FUZZ_TARGET=indexed bash scripts/fuzz-editing -runs=10000 -max_len=128

@@ -9,6 +9,9 @@ from 1.95 to 0.59 µs. A caller that sums the lengths of all edits after
 every step still spends 4.80 µs. Use
 [`edits_in`](../../README.md#maintain-a-working-copy) for visible rows.
 
+The [hardening follow-up](2026-12-16-hardening.md) replays recorded
+edits, measures tail latency and checks long-lived memory use.
+
 ## Results
 
 Median nanoseconds per step, before → after, by outstanding change count.

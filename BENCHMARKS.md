@@ -79,6 +79,47 @@ warm 128-step batch. Use separate builds for timing and allocation counts.
 See the [protocol](docs/performance/2026-12-16-relative-edits.md#reproduction)
 for the baseline and validation.
 
+## Recorded edits and retained memory
+
+The [hardening study](docs/performance/2026-12-16-hardening.md) uses
+three public sequential traces. The downloaded data stays outside this
+repository. Use Python 3 and a fresh scratch directory.
+
+```bash
+scratch=$(mktemp -d)
+git clone --filter=blob:none --no-checkout https://github.com/josephg/editing-traces.git "$scratch/traces"
+git -C "$scratch/traces" checkout 762fa6c51605c88a05ebe5c4b9d4540caca30b97 -- sequential_traces
+cargo build --manifest-path benchmarks/Cargo.toml --release --locked
+bin=benchmarks/target/release/diff-comparison
+for name in rustcode sveltecomponent json-crdt-patch; do
+  python3 scripts/prepare-trace.py "$scratch/traces/sequential_traces/$name.json.gz" "$scratch/$name.ldt"
+  for mode in verify empty local periodic full; do
+    "$bin" --replay "$scratch/$name.ldt" "$mode"
+  done
+done
+```
+
+The converter translates Unicode positions into UTF-8 byte ranges and
+checks the expected final text. The verification pass checks intermediate
+states. Timing rows report read mode, transactions, patches, p50, p95,
+p99, p99.9, maximum (all times in ns), zero-based slowest transaction
+in the original trace, final index bytes and edit count. Read modes
+and timing boundaries are in the [protocol](docs/performance/2026-12-16-hardening.md#protocol).
+
+For allocator measurements run a separate build.
+
+```bash
+cargo build --manifest-path benchmarks/Cargo.toml --release --locked --features stats_alloc
+bin=benchmarks/target/release/diff-comparison
+"$bin" --soak cycle 500000
+"$bin" --soak paste 250
+"$bin" --soak line 250
+```
+
+Each checkpoint reports the case, completed rounds, working text length,
+index capacity, live bytes and the largest end-of-round live byte count
+over the run. Without `stats_alloc` the last two fields are zero.
+
 ## Compare with Git
 
 The [eight-engine study](docs/performance/2026-12-16-engines.md) uses
