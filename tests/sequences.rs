@@ -1,4 +1,4 @@
-use lipan_diff::{Change, Edit, compare, edits, lines, minimal_edits, words};
+use lipan_diff::{Change, Edit, compare, compare_lines, edits, lines, minimal_edits, words};
 
 fn distance<T: Eq>(a: &[T], b: &[T]) -> usize {
     let mut previous: Vec<_> = (0..=b.len()).collect();
@@ -126,4 +126,86 @@ fn unique_section_markers_survive_distant_reordering() {
             .iter()
             .all(|e| !e.old.contains(&pivot) && !e.new.contains(&pivot))
     );
+}
+
+// Check both streams token by token. Concatenating the output alone would
+// miss a split CRLF or an extra empty token at EOF.
+fn line_distance(old: &[&str], new: &[&str]) -> usize {
+    let (a, b) = (old.concat(), new.concat());
+    let (mut left, mut right) = (old.iter().copied(), new.iter().copied());
+    let mut count = 0;
+    let mut inserting = false;
+    compare_lines(&a, &b, |kind, line| {
+        if kind != Change::Insert {
+            assert_eq!(left.next(), Some(line));
+        }
+        if kind != Change::Delete {
+            assert_eq!(right.next(), Some(line));
+        }
+        assert!(!(inserting && kind == Change::Delete));
+        inserting = kind == Change::Insert;
+        count += usize::from(kind != Change::Equal);
+    });
+    assert!(left.next().is_none() && right.next().is_none());
+    count
+}
+
+#[test]
+fn short_line_streams_match_distance_oracle() {
+    let mut cases = vec![vec![]];
+    let mut start = 0;
+    for _ in 0..4 {
+        let end = cases.len();
+        for i in start..end {
+            for line in ["é\r", "é\r\n", "📦\n"] {
+                let mut rows = cases[i].clone();
+                rows.push(line);
+                cases.push(rows);
+            }
+        }
+        start = end;
+    }
+    for a in &cases {
+        for b in &cases {
+            assert_eq!(line_distance(a, b), distance(a, b), "{a:?} {b:?}");
+        }
+    }
+}
+
+#[test]
+fn scattered_replacements_keep_context_and_unterminated_last_line() {
+    for end in ["\n", "\r", "\r\n"] {
+        let old_line = format!("café{end}");
+        let new_line = format!("café 箱{end}");
+        let mut a = vec!["same\n"; 4096];
+        let mut b = a.clone();
+        for i in (0..4096).step_by(32) {
+            a[i] = &old_line;
+            b[i] = &new_line;
+        }
+        a.push("尾");
+        b.push("末");
+        // Every changed row is absent from the other side.
+        assert_eq!(line_distance(&a, &b), 2 * 129);
+    }
+}
+
+#[test]
+fn shifted_runs_with_sparse_positional_mismatches_keep_the_interior() {
+    // At matching indices only every 32nd row differs. Rotating this whole
+    // section by one line still costs just one deletion and one insertion.
+    let mut a = vec!["before\n"];
+    for _ in 0..24 {
+        for row in ["a\n", "b\n", "c\n"] {
+            a.extend([row; 32]);
+        }
+    }
+    let mut b = a.clone();
+    b[0] = "edited\n";
+    b[1..].rotate_left(1);
+    a.extend(["separator\n", "old\n"]);
+    b.extend(["separator\n", "new\n"]);
+    assert_eq!(line_distance(&a, &b), 6);
+    b.push("extra");
+    assert_eq!(line_distance(&a, &b), 7);
 }
