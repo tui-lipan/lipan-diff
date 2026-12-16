@@ -303,3 +303,82 @@ fn isolated_rewrites_validate_owned_rows_and_undo_after_a_line_shift() {
     assert_eq!(doc.current(), base);
     check(&doc);
 }
+
+#[test]
+fn visible_edits_observe_half_open_rows_and_deletion_anchors() {
+    let doc = Document::new("gone\na\nb\nc\nd\ne\ntail\n", "a\nB\nC\nd\ne\n");
+    let edits = doc.edits();
+    assert_eq!(edits.len(), 3);
+    assert_eq!(edits[0].new, 0..0);
+    assert_eq!(edits[1].new, 1..3);
+    assert_eq!(edits[2].new, 5..5);
+    assert!(doc.edits_in(0..1).eq(edits[..1].iter().cloned()));
+    assert!(doc.edits_in(2..3).eq(edits[1..2].iter().cloned()));
+    assert!(doc.edits_in(3..5).next().is_none());
+    assert!(doc.edits_in(5..5).next().is_none());
+    assert!(doc.edits_in(5..6).eq(edits[2..].iter().cloned()));
+    assert!(doc.edits_in(0..usize::MAX).eq(edits.iter().cloned()));
+    check(&doc);
+}
+
+#[test]
+fn relative_edits_match_eager_reads_across_shifts_and_snapshot_switches() {
+    let base: std::sync::Arc<str> = (0..8192)
+        .map(|i| format!("item {i:04}\r\n"))
+        .collect::<String>()
+        .into();
+    let mut lazy = Document::new(base.clone(), base.clone());
+    for row in (0..8192).step_by(8) {
+        let at = row * 11;
+        lazy.replace_range(at..at + 4, "name").unwrap();
+    }
+    let mut eager = lazy.clone();
+    let mut text = lazy.current().to_string();
+    for i in 0..768 {
+        let row = ((i / 4 * 157) % 1024) * 8;
+        let at = row * 11 + 2;
+        let split = if i % 8 < 4 { "\r\n" } else { "\n" };
+        let gap = (row + 4) * 11 + split.len();
+        let (bytes, value) = match i % 4 {
+            0 => (at..at, split),
+            1 => (gap..gap, "β\n"),
+            2 => (gap..gap + 3, ""),
+            _ => (at..at + split.len(), ""),
+        };
+        text.replace_range(bytes.clone(), value);
+        let all = eager.edits();
+        assert!(!all.is_empty());
+        let dirty = eager.replace_range(bytes.clone(), value).unwrap();
+        assert_eq!(lazy.replace_range(bytes, value).unwrap(), dirty);
+        let all = eager.edits();
+        assert!(lazy.edits_in(0..usize::MAX).eq(all.iter().cloned()));
+        let start = row.saturating_sub(20);
+        let end = start + 40;
+        assert!(
+            lazy.edits_in(start..end).eq(all
+                .iter()
+                .filter(|e| e.new.end > start && e.new.start < end)
+                .cloned())
+        );
+        if i % 97 == 0 {
+            assert_eq!(lazy.edits(), all);
+            assert_eq!(lazy.current(), text);
+            check(&lazy);
+        }
+    }
+    let prior = lazy.clone();
+    let cut = 1000..70000;
+    let mut changed = text.clone();
+    changed.replace_range(cut.clone(), "漢\r\n");
+    lazy.replace_range(cut, "漢\r\n").unwrap();
+    assert_eq!(lazy.current(), changed);
+    check(&lazy);
+    lazy.update(text.clone());
+    lazy.rebuild();
+    check(&lazy);
+    assert_eq!(prior.current(), text);
+    check(&prior);
+    lazy.update(base);
+    assert!(lazy.edits_in(0..usize::MAX).next().is_none());
+    check(&lazy);
+}

@@ -147,24 +147,35 @@ impl Tree {
         }
     }
 
-    // Only the byte total can change when editing an owned row in place.
-    pub fn edit_line(&mut self, range: Range<usize>, text: &str) -> Option<(usize, bool)> {
+    // An owned span can change size in both dimensions without a splice.
+    // Return the first row and previous span length, or zero rows for a no-op.
+    pub fn edit_line(&mut self, range: Range<usize>, text: &str) -> Option<(usize, usize)> {
         match &mut self.entries {
             Entries::Leaf(spans) => {
                 let (i, lines, local) = by_byte(spans, range.start, |s| (s.rows.len(), s.bytes))?;
                 let span = &mut spans[i];
                 let old = span.bytes;
-                let changed = span.edit(local..local + range.len(), text)?;
+                let rows = span.rows.len();
+                if !span.edit(local..local + range.len(), text)? {
+                    return Some((lines, 0));
+                }
                 self.bytes = self.bytes - old + span.bytes;
-                Some((lines, changed))
+                if rows != span.rows.len() {
+                    self.lines = self.lines - rows + span.rows.len();
+                }
+                Some((lines, rows))
             }
             Entries::Branch(children) => {
                 let (i, lines, local) = by_byte(children, range.start, |c| (c.lines, c.bytes))?;
                 let child = &mut children[i];
                 let old = child.bytes;
-                let (row, changed) = child.edit_line(local..local + range.len(), text)?;
+                let rows = child.lines;
+                let (row, len) = child.edit_line(local..local + range.len(), text)?;
                 self.bytes = self.bytes - old + child.bytes;
-                Some((lines + row, changed))
+                if child.lines != rows {
+                    self.lines = self.lines - rows + child.lines;
+                }
+                Some((row + lines, len))
             }
         }
     }

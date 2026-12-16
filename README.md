@@ -94,6 +94,8 @@ let mut doc = Document::new(base.clone(), base);
 let dirty = doc.replace_range(4..9, "café")?;
 assert_eq!(doc.new_line(1), Some("café\n"));
 assert!(dirty.new.contains(&1));
+let visible: Vec<_> = doc.edits_in(0..3).collect();
+assert_eq!(visible[0].new, 1..2);
 let end = doc.current_byte_len();
 doc.replace_range(end..end, "violet\n")?;
 # Ok::<(), InvalidRange>(())
@@ -111,11 +113,20 @@ place. Read visible rows with `new_line`. The first `current()` after an
 edit may join and cache the entire string. Switching back to a complete
 snapshot with `update` can also rebuild the line index.
 
-Editing an isolated replacement keeps its cached edit when the row
-still differs from the baseline. Changes to the line or edit count can
-shift later cached edits. When all changes form one inserted block,
-edits inside it preserve every baseline match and can resize the block
-directly. Other large changes can require substantial realignment.
+For a viewport, use `edits_in(start..end)` to stream whole edits touching
+those working rows. A deletion belongs to the position where its rows
+were removed. Include `line_count..line_count + 1` to see a deletion
+at the end. Empty ranges yield no edits.
+
+When many later edits would shift, the document can track relative line
+counts. The first `edits()` after a change may then build and cache the
+full slice. Frequent full reads favor updating that slice in place.
+`index_bytes()` includes the index and any retained slice capacity.
+
+Splitting or rejoining an owned row can reuse its string. When all
+changes form one insertion, edits inside it preserve every baseline
+match and can resize it directly. Large changes can require substantial
+realignment or rebuilding the edit index.
 Distant alignments remain stable, so repeated text may align differently
 from a fresh comparison. Call `rebuild` to discard those historical choices.
 

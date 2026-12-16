@@ -36,24 +36,49 @@ impl Span {
     }
 
     fn edit(&mut self, range: Range<usize>, text: &str) -> Option<bool> {
-        if range.start > 0
-            && range.end < self.bytes
-            && self.data.count() == 1
-            && let Some(data) = Arc::get_mut(&mut self.data)
-            && let Source::Local(line) = &mut data.source
-            && line.as_bytes()[range.start - 1] != b'\r'
-            && let Some(old) = line.get(range.clone())
-            && !old.contains(['\n', '\r'])
+        if range.start == 0
+            || range.end >= self.bytes
+            || self.rows.start != 0
+            || self.rows.end != self.data.count()
         {
-            if old == text {
-                return Some(false);
-            }
-            line.replace_range(range, text);
-            data.starts[1] = line.len();
-            self.bytes = line.len();
-            return Some(true);
+            return None;
         }
-        None
+        let data = Arc::get_mut(&mut self.data)?;
+        let Source::Local(line) = &mut data.source else {
+            return None;
+        };
+        let old = line.get(range.clone())?;
+        if old == text {
+            return Some(false);
+        }
+        if line.as_bytes()[range.start - 1] == b'\r' {
+            return None;
+        }
+        // Split or rejoin an owned row only at an interior boundary.
+        // Leave ambiguous CRLF and unchanged first/last rows to the scanner.
+        let interior = !matches!(line.as_bytes()[range.end], b'\r' | b'\n');
+        match self.rows.end {
+            1 if !old.contains(['\n', '\r']) && !text.contains(['\n', '\r']) => (),
+            1 if interior && old.is_empty() && matches!(text, "\n" | "\r\n") => {
+                data.starts.reserve_exact(1);
+                data.starts.push(0);
+                data.starts[1] = range.start + text.len();
+                self.rows.end = 2;
+            }
+            2 if interior
+                && text.is_empty()
+                && matches!(old, "\n" | "\r\n")
+                && range.end == data.starts[1] =>
+            {
+                data.starts.pop();
+                self.rows.end = 1;
+            }
+            _ => return None,
+        }
+        line.replace_range(range, text);
+        data.starts[self.rows.end] = line.len();
+        self.bytes = line.len();
+        Some(true)
     }
 }
 
@@ -133,16 +158,16 @@ impl Pieces {
         }
         // A single descent can validate and patch an owned row. Misses
         // use the general path, including its UTF-8 and bounds checks.
-        if !text.contains(['\n', '\r'])
-            && let Some((first, changed)) = self.tree.edit_line(range.clone(), text)
-        {
-            if !changed {
+        let previous = self.tree.lines;
+        if let Some((first, rows)) = self.tree.edit_line(range.clone(), text) {
+            if rows == 0 {
                 return Ok(None);
             }
             self.joined.take();
+            let end = first + rows;
             return Ok(Some(Edit {
-                old: first..first + 1,
-                new: first..first + 1,
+                old: first..end,
+                new: first..self.tree.lines - (previous - end),
             }));
         }
         let (mut first, offset) = self.tree.locate(range.start)?;

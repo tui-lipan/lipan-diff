@@ -4,7 +4,9 @@ use crate::{
 };
 use std::{fmt, ops::Range, sync::Arc};
 
+mod changes;
 mod pieces;
+use changes::Changes;
 use pieces::Pieces;
 
 /// A reversed byte range, out-of-bounds offset or split UTF-8 scalar.
@@ -206,7 +208,7 @@ fn with_parts<'a, R>(
 pub struct Document {
     base: Arc<Snapshot>,
     current: Working,
-    changes: Vec<Edit>,
+    changes: Changes,
 }
 
 impl Document {
@@ -224,7 +226,7 @@ impl Document {
         let mut doc = Self {
             base,
             current: Working::Flat(current),
-            changes: Vec::new(),
+            changes: Changes::default(),
         };
         if !same {
             doc.rebuild();
@@ -268,8 +270,20 @@ impl Document {
     }
 
     /// Replacements from baseline to working copy in line indices.
+    /// After local updates the first call can take linear time and
+    /// cache a contiguous slice. Use [Self::edits_in] for a viewport.
     pub fn edits(&self) -> &[Edit] {
-        &self.changes
+        self.changes.slice()
+    }
+
+    /// Replacements touching a half-open range of working line indices.
+    /// Yields whole edits in order. A deletion belongs to the row at
+    /// its insertion point. Include the end-of-input position to see
+    /// deletions after the final row. Empty ranges yield no edits.
+    ///
+    /// This does not materialize the full [Self::edits] slice.
+    pub fn edits_in(&self, rows: Range<usize>) -> impl Iterator<Item = Edit> + '_ {
+        self.changes.visible(rows)
     }
 
     /// Heap capacity in bytes of the line indices, piece tree and
@@ -281,7 +295,7 @@ impl Document {
             Working::Flat(s) => s.index_bytes(),
             Working::Split(s) => s.index_bytes(&self.base),
         };
-        self.base.index_bytes() + additional + self.changes.capacity() * size_of::<Edit>()
+        self.base.index_bytes() + additional + self.changes.index_bytes()
     }
 
     /// Discard historical alignment choices and compute a fresh comparison.
@@ -293,10 +307,16 @@ impl Document {
             .starts
             .partition_point(|&offset| offset < self.base.source.len() - suffix);
         let new_end = self.current.count() - (self.base.count() - old_end);
-        self.realign(0..self.changes.len(), start..old_end, start..new_end);
+        self.realign(0..self.changes.len(), start..old_end, start..new_end, 0);
     }
 
-    fn realign(&mut self, changed: Range<usize>, old: Range<usize>, new: Range<usize>) -> usize {
+    fn realign(
+        &mut self,
+        changed: Range<usize>,
+        old: Range<usize>,
+        new: Range<usize>,
+        delta: isize,
+    ) {
         let (x, y) = (old.start, new.start);
         let mut first = None;
         let mut rest = Vec::new();
@@ -319,9 +339,8 @@ impl Document {
                 })
             },
         );
-        let tail = changed.start + usize::from(first.is_some()) + rest.len();
-        self.changes.splice(changed, first.into_iter().chain(rest));
-        tail
+        self.changes
+            .replace(changed, first.into_iter().chain(rest), delta);
     }
 
     /// Replace the working snapshot. Returns the line interval to refresh,
@@ -343,8 +362,9 @@ impl Document {
     /// kind of line refresh interval as [Self::update]. An unchanged range
     /// returns an empty interval. Unchanged text is shared between pieces.
     /// A balanced tree locates the affected pieces by byte and line count.
-    /// Work also depends on the touched text and alignment window. A change
-    /// in line or edit count can still shift subsequent cached edit ranges.
+    /// Work also depends on the touched text and alignment window.
+    /// Large edit histories can use relative line counts. Reorganizing
+    /// the index or maintaining a frequently read slice can take linear time.
     ///
     /// # Errors
     /// Returns [InvalidRange] without changing the document if either
@@ -371,7 +391,7 @@ impl Document {
             return Ok(Edit::default());
         };
         let dirty = self.refresh(previous_count, delta);
-        if self.changes.is_empty() {
+        if self.changes.len() == 0 {
             self.current = Working::Flat(self.base.clone());
         }
         Ok(dirty)
@@ -383,7 +403,7 @@ impl Document {
         let mut hi = previous_count.min(delta.old.end.saturating_add(2));
         // A change confined to the only inserted run cannot disturb
         // any baseline match. Resize that run without scanning it again.
-        if let [insert] = self.changes.as_mut_slice()
+        if let Some(insert) = self.changes.single()
             && insert.old.is_empty()
             && insert.new.start <= delta.old.start
             && delta.old.end <= insert.new.end
@@ -399,13 +419,38 @@ impl Document {
                 new: lo..count - (previous_count - hi),
             };
         }
-        let first = self.changes.partition_point(|e| e.new.end < lo);
-        let last = self.changes.partition_point(|e| e.new.start <= hi);
-        if first < last {
-            lo = lo.min(self.changes[first].new.start);
-            hi = hi.max(self.changes[last - 1].new.end);
-        }
-        if (first > 0 || last < self.changes.len()) && self.current.equals(&self.base) {
+        let (changed, window, single) = self.changes.window(lo..hi);
+        let shift = count as isize - previous_count as isize;
+        let dirty = Edit {
+            new: window.new.start..window.new.end.wrapping_add_signed(shift),
+            old: window.new,
+        };
+        // After trimming equal neighbors, a single original row can
+        // only match the first or last of one or two new rows.
+        if let Some(edit) = single
+            && edit.new == delta.old
+            && edit.old.len() == 1
+            // A mismatch at the same row also proves the whole text
+            // cannot have returned to its baseline.
+            && (edit.old.start == edit.new.start || self.base.count() != count)
+            && (1..=2).contains(&delta.new.len())
+            && self.base.line(edit.old.start) != self.current.line(delta.new.start)
+            && (delta.new.len() == 1
+                || self.base.line(edit.old.start) != self.current.line(delta.new.end - 1))
+        {
+            if shift != 0 {
+                self.changes.replace(
+                    changed,
+                    std::iter::once(Edit {
+                        old: edit.old,
+                        new: delta.new,
+                    }),
+                    shift,
+                );
+            }
+        } else if (changed.start > 0 || changed.end < self.changes.len())
+            && self.current.equals(&self.base)
+        {
             // Rejoining two historically distinct alignments can make the
             // entire working copy equal to its baseline.
             self.changes.clear();
@@ -413,45 +458,9 @@ impl Document {
                 old: 0..previous_count,
                 new: 0..count,
             };
-        }
-        // The aligner trims identical neighbors from both ends. If an
-        // isolated replacement still differs, it would emit the same edit.
-        if let [edit] = &self.changes[first..last]
-            && edit.new == delta.old
-            && edit.old.len() == 1
-            && delta.old.len() == 1
-            && delta.new.len() == 1
-            && self.base.line(edit.old.start) != self.current.line(edit.new.start)
-        {
-            return Edit {
-                old: lo..hi,
-                new: lo..hi,
-            };
-        }
-        // Map the two unchanged boundaries back through the adjacent
-        // edits. This handles insertions and deletions at a boundary too.
-        let left = if first > 0 {
-            let prev = &self.changes[first - 1];
-            prev.old.end + (lo - prev.new.end)
         } else {
-            lo
-        };
-        let right = if let Some(next) = self.changes.get(last) {
-            next.old.start - (next.new.start - hi)
-        } else {
-            self.base.count() - (previous_count - hi)
-        };
-        let end = count - (previous_count - hi);
-        let tail = self.realign(first..last, left..right, lo..end);
-        if previous_count != count {
-            for edit in &mut self.changes[tail..] {
-                edit.new = count - (previous_count - edit.new.start)
-                    ..count - (previous_count - edit.new.end);
-            }
+            self.realign(changed, window.old, dirty.new.clone(), shift);
         }
-        Edit {
-            old: lo..hi,
-            new: lo..end,
-        }
+        dirty
     }
 }
