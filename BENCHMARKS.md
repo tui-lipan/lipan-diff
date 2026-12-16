@@ -25,6 +25,34 @@ measure peak resident memory. Use the uninstrumented binary for timings.
 against similar's RawMyers algorithm. It also checks reconstruction across
 mixed line endings, Unicode and empty inputs.
 
+## Editing sessions
+
+The [incremental study](docs/performance/2026-12-16-editing.md) compares
+complete shared snapshots, byte edits, byte edits followed by a full
+string read, fresh line comparisons and retained imara Myers. From the
+repository root run
+
+```bash
+cargo build --manifest-path benchmarks/Cargo.toml --release --locked
+bin=benchmarks/target/release/diff-comparison
+for session in undo typing lines distant stream; do
+  for engine in snapshot range joined fresh imara; do
+    taskset -c 11 "$bin" --editing "$session" "$engine"
+  done
+done
+"$bin" --editing undo init
+"$bin" --editing undo imara-init
+```
+
+Choose an available CPU. The output columns are case, engine, steps,
+median nanoseconds per step and aggregate changed lines. Initialization
+reports indexed rows instead. Rebuild with `--features stats_alloc` for
+heap counts. See the [protocol](docs/performance/2026-12-16-editing.md#reproduction)
+for process rotation and measurement boundaries. For the control, use
+a worktree at `d9711d9`, copy the new benchmark main and editing module
+into it and replace the unavailable `range` and `joined` match arm with
+`unreachable!()`. Only run `snapshot` and `init` on that build.
+
 ## Compare with Git
 
 The [eight-engine study](docs/performance/2026-12-16-engines.md) uses

@@ -17,6 +17,7 @@ decision, evidence and conditions for trying an idea again. Use the
 | Short, dense remainders | Adopted a bit-parallel LCS trace | [Alignment and memory](2026-12-16-shared-index.md#paired-results) |
 | Extended eight-engine run | Lowest median on 35 of 35 inputs, one practical tie | [Results and limits](2026-12-16-shared-index.md#eight-engines) |
 | Multiword alignment and supported anchors | Closed all five length gaps and two more on the extended corpus | [55 inputs and trade-offs](2026-12-16-multiword.md) |
+| Repeated editing sessions | Share offsets and reuse untouched pieces when byte ranges are known | [Range edits, full snapshots and retained imara](2026-12-16-editing.md) |
 
 ## Open questions
 
@@ -27,9 +28,9 @@ decision, evidence and conditions for trying an idea again. Use the
 2. **Can small comparisons spend less on the index?** The trace now
    reuses storage across gaps. Investigate asymmetric gaps such as
    `source-files.c` and measure both peak space and comparison latency.
-3. **How much does reusing state matter?** Replay the same editing session
-   with `Document::update`, fresh comparisons and retained imara interners.
-   Account for initial indexing, refresh latency and retained bytes separately.
+3. **How does a long-lived editor behave?** Replay a captured session
+   with periodic saves and many distant changes. Measure the live source
+   storage held by small pieces and the cost of repositioning later spans.
 4. **Do the rankings transfer?** Freeze new revision pairs outside the
    current Git and tui-lipan corpus before tuning. Include small files,
    generated code, repeated text, CRLF and missing final newlines. Repeat on ARM and Windows.

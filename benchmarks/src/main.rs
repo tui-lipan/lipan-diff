@@ -1,4 +1,5 @@
 mod cases;
+mod editing;
 mod engines;
 
 use engines::{ENGINES, verify, visit};
@@ -64,6 +65,7 @@ fn main() {
         )
     };
     match args.as_slice() {
+        [flag, case, engine] if flag == "--editing" => return editing::run(case, engine),
         [cmd, dir] if cmd == "--export" => {
             let path = std::path::Path::new(dir);
             std::fs::create_dir(path).unwrap();
@@ -75,7 +77,9 @@ fn main() {
         [a, b] => return files(a, b, &ENGINES),
         [flag, engine, a, b] if flag == "--engine" => return files(a, b, &[engine]),
         [] => (),
-        _ => panic!("expected [--engine NAME] OLD NEW, --export NEW_DIR, or no arguments"),
+        _ => panic!(
+            "expected [--engine NAME] OLD NEW, --editing CASE ENGINE, --export NEW_DIR, or no arguments"
+        ),
     }
     cases::run(|name, a, b| sample(name, a, b, &ENGINES));
     let base = cases::base();
