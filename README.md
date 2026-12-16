@@ -7,18 +7,20 @@
 <p align="center">
   <a href="https://crates.io/crates/lipan-diff">crates.io</a>
   ·
-  <a href="https://docs.rs/lipan-diff">API reference</a>
+  <a href="https://docs.rs/lipan-diff/latest/lipan_diff/">API reference</a>
   ·
-  <a href="#performance">Performance</a>
+  <a href="https://github.com/tui-lipan/lipan-diff/blob/main/README.md#performance">Performance</a>
   ·
   <a href="https://github.com/tui-lipan/lipan-diff/actions/workflows/ci.yml">CI</a>
   ·
-  <a href="#license">MIT or Apache-2.0</a>
+  <a href="https://github.com/tui-lipan/lipan-diff/blob/main/README.md#license">MIT or Apache-2.0</a>
 </p>
 
 A code review needs a patch. An editor needs to know which rows to repaint after a
 keystroke. A word processor might just need the letters that changed. lipan-diff
 handles all three in safe Rust, with no dependencies by default.
+
+![In app.conf the second line changes from port = 3000 to port = 8080.](https://raw.githubusercontent.com/tui-lipan/lipan-diff/7e896022c3fb51f1b279b3fa302cf4c88fd1b8c6/docs/figures/example.svg)
 
 ## Create unified patches
 
@@ -61,8 +63,10 @@ is faster.
 | Git `fast-import.c` | **298.09** | 444.24 | 403.28 | 373.74 | 1,504.70 |
 | tui-lipan image renderer | **509.52** | 948.75 | 808.69 | 931.06 | 3,389.77 |
 
+![The terminal renderer comparison took 116 microseconds with lipan-diff and 189 to 1,280 microseconds with the four other engines shown.](https://raw.githubusercontent.com/tui-lipan/lipan-diff/7e896022c3fb51f1b279b3fa302cf4c88fd1b8c6/docs/figures/performance.svg)
+
 The [eight-engine study](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-16-multiword.md#results) measured
-a development build on Linux x86-64. Each engine started from text in memory and
+revision `d334345` on Linux x86-64. Each engine started from text in memory and
 visited every output line. Git ran through its xdiff library. File I/O, process
 startup and rendering were excluded. These files helped tune the algorithm.
 
@@ -138,9 +142,9 @@ assert_eq!(doc.edits()[0].old, 1..2);
 
 ### Apply edits as you type
 
-The following range and viewport APIs are new in **0.1.1**. With 0.1.0, use
-`update` and `edits` above. To try the new APIs before release, point your
-Cargo dependency at this checkout with `lipan-diff = { path = "../lipan-diff" }`.
+When you know the edited byte range, `replace_range` updates the working
+copy without joining the entire file. Use `edits_in` to read just the
+changes in view. Both methods are available from version 0.1.1.
 
 ```rust
 use lipan_diff::Document;
@@ -202,7 +206,7 @@ to keep emoji sequences and other user-perceived characters together.
 ## Documentation
 
 - [Editing and alignment](https://github.com/tui-lipan/lipan-diff/blob/main/docs/working-copies.md) covers storage, redraws and repeated lines.
-- [Performance experiments](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/README.md) records accepted and rejected optimizations.
+- [The experiment index](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/README.md) records accepted and rejected optimizations.
 - [Contributing](https://github.com/tui-lipan/lipan-diff/blob/main/CONTRIBUTING.md) explains the test suite and editing fuzzers.
 
 ## License
