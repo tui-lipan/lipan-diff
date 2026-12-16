@@ -369,3 +369,44 @@ fn short_dense_matches_use_the_full_word_in_both_orientations() {
     assert_eq!(line_distance(&a, &b), expected);
     assert_eq!(line_distance(&b, &a), expected);
 }
+
+#[test]
+fn multiword_matches_carry_across_the_boundary_in_both_orientations() {
+    // The first hit starts at bit one and must carry through bit 128.
+    // Pinning the unique marker would discard every repeat match.
+    for n in [129, 192, 255, 256] {
+        let mut a = vec!["marker\n"];
+        a.resize(n, "repeat\n");
+        let mut b = vec!["repeat\n"; 511];
+        b.push("marker\n");
+        let expected = distance(&a, &b);
+        assert_eq!(expected, a.len() + b.len() - 2 * (n - 1));
+        assert_eq!(line_distance(&a, &b), expected);
+        assert_eq!(line_distance(&b, &a), expected);
+    }
+}
+
+#[test]
+fn repeated_gaps_share_scratch_without_pinning_isolated_markers() {
+    let mut a = vec!["removed\n"; 140];
+    let mut b = vec!["added\n"; 140];
+    a.push("A\n");
+    a.extend(["x\r\n"; 149]);
+    b.extend(["x\r\n"; 149]);
+    b.push("A\n");
+    for rows in [&mut a, &mut b] {
+        rows.push("divider\n");
+        rows.extend(["context\n"; 32]);
+    }
+    // x remains in the first gap's slot table but is absent on the
+    // short side of the second gap. Its slot now belongs to another ID.
+    a.push("B\n");
+    a.extend(["é\n"; 149]);
+    b.push("x\r\n");
+    b.extend(["é\n"; 149]);
+    b.push("B\n");
+    let expected = distance(&a, &b);
+    assert_eq!(expected, 280 + 5);
+    assert_eq!(line_distance(&a, &b), expected);
+    assert_eq!(line_distance(&b, &a), expected);
+}

@@ -60,10 +60,12 @@ the ranges between them.
 For larger shifts and mixed edits, both comparison functions can build a
 single index of the changed middle. They check matches by content, skip
 tokens absent from the other side and align the remaining positions.
-Unique matches use a longest increasing subsequence. Small repeated
-sequences can use a bit-parallel shortest alignment. Larger repeated
-regions may use unique anchors and local refinement, so the placement
-of edits can change. Use `minimal_edits` when a shortest script is required.
+Unique matches use a longest increasing subsequence. For repeated tokens,
+the solver can align gaps of up to 128 by 1,024 or 256 by 512 tokens
+exactly in either orientation, using at most 16 KiB for the traceback
+rows. Larger regions can use unique anchors supported by surrounding
+matches. Hunk placement can change, and the complete comparison can
+still be nonminimal. Use `minimal_edits` when a shortest script is required.
 
 ## Maintain a working copy
 

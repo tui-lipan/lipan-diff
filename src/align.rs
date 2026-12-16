@@ -156,15 +156,8 @@ impl<T: Eq + Hash, F: FnMut(Edit)> Solver<T, F> {
     fn one_sided(&mut self, a: &[T], b: &[T], x: usize, y: usize) -> bool {
         let insertion = a.len() < b.len();
         let (short, long) = if insertion { (a, b) } else { (b, a) };
-        let extra = long.len() - short.len();
-        let mut skipped = 0;
-        for (i, token) in short.iter().enumerate() {
-            while token != &long[i + skipped] {
-                skipped += 1;
-                if skipped > extra {
-                    return false;
-                }
-            }
+        if !subsequence(short, long) {
+            return false;
         }
         let mut gap = |i, start, end| {
             (self.output)(if insertion {
@@ -195,6 +188,21 @@ impl<T: Eq + Hash, F: FnMut(Edit)> Solver<T, F> {
         }
         true
     }
+}
+
+// A failed match can skip at most the length difference.
+pub(super) fn subsequence<T: Eq>(short: &[T], long: &[T]) -> bool {
+    let extra = long.len() - short.len();
+    let mut skipped = 0;
+    for (i, token) in short.iter().enumerate() {
+        while token != &long[i + skipped] {
+            skipped += 1;
+            if skipped > extra {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 // Each diagonal stores the furthest x reached for k = x - y. The

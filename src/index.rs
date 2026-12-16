@@ -1,7 +1,10 @@
 //! A token shared by the two inputs gets its first right-hand position
 //! as an ID. The same index tells us which tokens cannot match and which
 //! are unique on both sides. All positions emitted to callers are original.
+mod trace;
+
 use crate::{Edit, align};
+use trace::Trace;
 
 const NONE: u32 = u32::MAX;
 const PROBES: usize = 32;
@@ -196,7 +199,10 @@ pub(super) fn indexed(
     } else {
         let right = Kept::filter(ids, &seen);
         let missing = (a.len() - left.ids.len()) + (b.len() - right.ids.len());
-        repeated_matches(&left, &right, &seen, missing > 2 * budget, &mut matched);
+        // Each excluded row costs one edit. Among the survivors, at least
+        // the length difference must also be inserted or deleted.
+        let lower_bound = missing + left.ids.len().abs_diff(right.ids.len());
+        repeated_matches(&left, &right, &seen, lower_bound > 2 * budget, &mut matched);
     }
     matched(a.len(), b.len());
     Some(())
@@ -209,29 +215,96 @@ fn repeated_matches(
     over_budget: bool,
     matched: &mut impl FnMut(usize, usize),
 ) {
-    let n = left.ids.len();
-    let m = right.ids.len();
+    let a = &left.ids;
+    let b = &right.ids;
     let mut pair = |i: usize, j: usize| matched(left.pos[i] as usize, right.pos[j] as usize);
-    if left.ids == right.ids {
-        for i in 0..n {
-            pair(i, i);
-        }
-    } else if n.min(m) <= u128::BITS as usize && n.max(m) <= 1024 {
-        // A single word spans the shorter side. Bound the trace at 16 KiB.
-        if n <= m {
-            bit_matches(&left.ids, &right.ids, seen.len(), pair);
-        } else {
-            bit_matches(&right.ids, &left.ids, seen.len(), |j, i| pair(i, j));
-        }
+    let mut scratch = Trace::default();
+    // A single unique line can cross a much longer repeated match. Keep
+    // anchors with substantial equal context and solve intervening gaps
+    // together, leaving isolated candidates free to move.
+    const RUN: usize = 32;
+    let anchors = if over_budget && !Trace::fits(a.len(), b.len()) && a != b {
+        chain(a, seen)
     } else {
-        // Every discarded token requires an edit. Only pin unique anchors
-        // if even this lower bound exhausts the original search budget.
-        let anchors = if over_budget {
-            chain(&left.ids, seen)
+        Vec::new()
+    };
+    let (mut l, mut r, mut j) = (0, 0, 0);
+    for i in anchors.into_iter().chain([a.len()]) {
+        if i < l {
+            continue;
+        }
+        if i == a.len() {
+            j = b.len();
         } else {
-            Vec::new()
-        };
-        refine(left, right, anchors, matched);
+            // Unique IDs are original right positions. The increasing
+            // chain lets the cursor advance once over the filtered side.
+            while right.pos[j] < a[i] {
+                j += 1;
+            }
+            if j < r || a.len() - i < RUN || !b[j..].starts_with(&a[i..i + RUN]) {
+                continue;
+            }
+        }
+        gap(&a[l..i], &b[r..j], &mut scratch, seen.len(), |x, y| {
+            pair(l + x, r + y)
+        });
+        l = i;
+        r = j;
+        while l < a.len() && r < b.len() && a[l] == b[r] {
+            pair(l, r);
+            l += 1;
+            r += 1;
+        }
+    }
+}
+
+fn gap(
+    a: &[u32],
+    b: &[u32],
+    scratch: &mut Trace,
+    domain: usize,
+    mut emit: impl FnMut(usize, usize),
+) {
+    // Trimming can bring an otherwise oversized gap within the trace budget.
+    let mut start = 0;
+    while start < a.len() && start < b.len() && a[start] == b[start] {
+        emit(start, start);
+        start += 1;
+    }
+    let mut end = 0;
+    while start + end < a.len().min(b.len()) && a[a.len() - 1 - end] == b[b.len() - 1 - end] {
+        end += 1;
+    }
+    let x = &a[start..a.len() - end];
+    let y = &b[start..b.len() - end];
+    if !x.is_empty() && !y.is_empty() {
+        if Trace::fits(x.len(), y.len()) {
+            scratch.align(x, y, domain, |i, j| emit(start + i, start + j));
+        } else {
+            fallback(x, y, |i, j| emit(start + i, start + j));
+        }
+    }
+    for i in (0..end).rev() {
+        emit(a.len() - 1 - i, b.len() - 1 - i);
+    }
+}
+
+// Convert edit ranges back to the unchanged pairs used by the index.
+fn fallback(x: &[u32], y: &[u32], mut emit: impl FnMut(usize, usize)) {
+    let (mut u, mut v) = (0, 0);
+    align::run(x, y, false, |e| {
+        while u < e.old.start {
+            emit(u, v);
+            u += 1;
+            v += 1;
+        }
+        u = e.old.end;
+        v = e.new.end;
+    });
+    while u < x.len() {
+        emit(u, v);
+        u += 1;
+        v += 1;
     }
 }
 
@@ -267,81 +340,4 @@ fn chain(ids: &[u32], seen: &[Occurrence]) -> Vec<usize> {
         prev = predecessor[prev];
     }
     tails
-}
-
-// The left ID of an anchor is its original right position. Walk the
-// filtered right positions monotonically to find each corresponding gap.
-fn refine(left: &Kept, right: &Kept, anchors: Vec<usize>, matched: &mut impl FnMut(usize, usize)) {
-    let (mut l, mut r) = (0, 0);
-    for i in anchors.into_iter().chain([left.ids.len()]) {
-        let stop = left.ids.get(i).copied().unwrap_or(NONE);
-        let mut j = r;
-        while j < right.pos.len() && right.pos[j] < stop {
-            j += 1;
-        }
-        if l < i && r < j {
-            let (mut x, mut y) = (l, r);
-            align::run(&left.ids[l..i], &right.ids[r..j], false, |e| {
-                while x < l + e.old.start {
-                    matched(left.pos[x] as usize, right.pos[y] as usize);
-                    x += 1;
-                    y += 1;
-                }
-                x = l + e.old.end;
-                y = r + e.new.end;
-            });
-            while x < i {
-                matched(left.pos[x] as usize, right.pos[y] as usize);
-                x += 1;
-                y += 1;
-            }
-        }
-        if i < left.ids.len() {
-            matched(left.pos[i] as usize, stop as usize);
-        }
-        l = i + 1;
-        r = j + 1;
-    }
-}
-
-// A bit in column i means that extending the short prefix through i
-// increases the LCS length by one. Subtraction borrows through each run
-// up to the first possible match, advancing all prefix lengths at once.
-// Save one word per row so the resulting matches can be traced backwards.
-fn bit_matches(short: &[u32], long: &[u32], domain: usize, mut emit: impl FnMut(usize, usize)) {
-    // Slot zero means absent. Reuse the first occurrence for each mask.
-    let mut masks = [0_u128; 129];
-    let mut slot = vec![0_u8; domain];
-    for (i, &id) in short.iter().enumerate() {
-        let entry = &mut slot[id as usize];
-        if *entry == 0 {
-            *entry = (i + 1) as u8;
-        }
-        masks[*entry as usize] |= 1 << i;
-    }
-    let mut state = 0_u128;
-    let mut rows = Vec::with_capacity(long.len());
-    for &id in long {
-        let candidates = state | masks[slot[id as usize] as usize];
-        state = candidates & !candidates.wrapping_sub((state << 1) | 1);
-        rows.push(state);
-    }
-    let mut allowed = u128::MAX;
-    let mut matches = Vec::with_capacity(state.count_ones() as usize);
-    for (j, row) in rows.into_iter().enumerate().rev() {
-        let active = row & allowed;
-        if active == 0 {
-            break;
-        }
-        // Columns beyond the last increase add no matches. At that
-        // column we may take an equal pair, or skip this row on mismatch.
-        let i = 127 - active.leading_zeros() as usize;
-        if short[i] == long[j] {
-            matches.push((i, j));
-            allowed = (1 << i) - 1;
-        }
-    }
-    for (i, j) in matches.into_iter().rev() {
-        emit(i, j);
-    }
 }
