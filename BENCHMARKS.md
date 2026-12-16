@@ -73,6 +73,11 @@ This adds five files each of C, shell, AsciiDoc and Rust. The
 [study](docs/performance/2026-12-16-shared-index.md#reproduction)
 records the selection method, paired baseline and peak heap procedure.
 
+For the [multiword study](docs/performance/2026-12-16-multiword.md)
+add `--validation` alongside `--git-history "$work/git"` in the same
+command. This keeps the original 35 inputs and adds 20 files from
+the same revisions. The CSV contains 3,520 process medians.
+
 ## Paired Linux measurements
 
 On 16 December 2026 we compared 0.1.0, the optimized implementation and

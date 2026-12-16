@@ -9,6 +9,9 @@ The other ten inputs are generated, with several sharing a fixture.
 Counting all 35 equally gives 2.91×. These are warm full-text comparisons
 on one Linux machine. They do not predict frame rate or incremental edits.
 
+The [multiword follow-up](2026-12-16-multiword.md) revisits anchor
+selection and the five files with longer scripts.
+
 ## What changed
 
 The [text solver](../../src/align.rs) first tries the existing cheap

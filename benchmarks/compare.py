@@ -15,7 +15,7 @@ ENGINES = (
 )
 
 
-def inputs(directory, rust, framework, git_history=None):
+def inputs(directory, rust, framework, git_history=None, validation=False):
     subprocess.run([rust, "--export", directory], check=True)
     for name in ("image", "terminal"):
         revisions = [
@@ -57,6 +57,33 @@ def inputs(directory, rust, framework, git_history=None):
         ):
             repo, pair = (framework, framework_pair) if path.endswith(".rs") else (git_history, git_pair)
             extract(directory, repo, Path(path).name, [(rev, path) for rev in pair])
+        if validation:
+            # Next five files per language by churn. Prefix the filenames
+            # because multiple subdirectories contain a mod.rs.
+            for path in (
+                "odb/source-loose.c",
+                "builtin/gc.c",
+                "promisor-remote.c",
+                "builtin/branch.c",
+                "odb.c",
+                "t/t5702-protocol-v2.sh",
+                "t/t5550-http-fetch-dumb.sh",
+                "t/t9001-send-email.sh",
+                "t/t5710-promisor-remote-capability.sh",
+                "t/t9902-completion.sh",
+                "Documentation/config/sendemail.adoc",
+                "Documentation/git-refs.adoc",
+                "Documentation/git-branch.adoc",
+                "Documentation/gitprotocol-v2.adoc",
+                "Documentation/git-history.adoc",
+                "src/widgets/terminal/screen/engine/differential_tests.rs",
+                "src/widgets/diff_view/render.rs",
+                "src/app/runner/run_tests.rs",
+                "src/widgets/search_palette/matching.rs",
+                "src/app/runner/render_service/mod.rs",
+            ):
+                repo, pair = (framework, framework_pair) if path.endswith(".rs") else (git_history, git_pair)
+                extract(directory, repo, "extra-" + Path(path).name, [(rev, path) for rev in pair])
     return sorted(directory.glob("*.old"))
 
 
@@ -87,11 +114,15 @@ def main():
     parser.add_argument("framework", type=Path)
     parser.add_argument("--git-history", type=Path,
                         help="include 20 more revisions using a Git checkout with v2.55.0 and v2.56.1")
+    parser.add_argument("--validation", action="store_true",
+                        help="include 20 further file pairs alongside --git-history")
     args = parser.parse_args()
+    if args.validation and not args.git_history:
+        parser.error("--validation requires --git-history")
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(["case", "round", "position", "engine", "median_us", "changed_lines"])
     with tempfile.TemporaryDirectory() as tmp:
-        cases = inputs(Path(tmp).resolve() / "cases", args.rust, args.framework, args.git_history)
+        cases = inputs(Path(tmp).resolve() / "cases", args.rust, args.framework, args.git_history, args.validation)
         for old in cases:
             new = old.with_suffix(".new")
             expected = {e: git_changes(e, old, new) for e in ENGINES if e.startswith("git-")}

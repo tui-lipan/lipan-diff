@@ -16,22 +16,23 @@ decision, evidence and conditions for trying an idea again. Use the
 | Shared index and moved blocks | Adopted four-byte positions and checked rotations | [Pruning and collisions](2026-12-16-shared-index.md#what-changed) |
 | Short, dense remainders | Adopted a bit-parallel LCS trace | [Alignment and memory](2026-12-16-shared-index.md#paired-results) |
 | Extended eight-engine run | Lowest median on 35 of 35 inputs, one practical tie | [Results and limits](2026-12-16-shared-index.md#eight-engines) |
+| Multiword alignment and supported anchors | Closed all five length gaps and two more on the extended corpus | [55 inputs and trade-offs](2026-12-16-multiword.md) |
 
 ## Open questions
 
-1. **Can we close the five remaining edit-count gaps?** Compare a bounded
-   multiword trace with local anchor refinement on the cases where Git
-   minimal found shorter scripts. Track hunk placement and peak heap as
-   well as time. Keep the 128-row boundary test in both orientations.
-2. **Can small comparisons spend less on the index?** Six cases used
-   more peak heap. Try reusing storage across gaps. Include the small
-   AsciiDoc cases and verify that moving a block still takes one index.
+1. **Can we preserve shorter scripts with fewer fragmented hunks?**
+   The additional DiffView case saved 80 changes and gained three hunks.
+   Compare tie-breaking on repeated rows while checking the distance
+   oracle and the [placement baseline](2026-12-16-multiword.md#results).
+2. **Can small comparisons spend less on the index?** The trace now
+   reuses storage across gaps. Investigate asymmetric gaps such as
+   `source-files.c` and measure both peak space and comparison latency.
 3. **How much does reusing state matter?** Replay the same editing session
    with `Document::update`, fresh comparisons and retained imara interners.
    Account for initial indexing, refresh latency and retained bytes separately.
 4. **Do the rankings transfer?** Freeze new revision pairs outside the
-   current Git and tui-lipan corpus before tuning. Include small files, generated code, repeated
-   text, CRLF and missing final newlines. Repeat on ARM and Windows.
+   current Git and tui-lipan corpus before tuning. Include small files,
+   generated code, repeated text, CRLF and missing final newlines. Repeat on ARM and Windows.
 
 ## Recording a result
 
