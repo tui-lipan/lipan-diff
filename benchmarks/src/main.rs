@@ -1,3 +1,5 @@
+mod cases;
+
 use lipan_diff::{Change, Document, compare_lines};
 use similar::{ChangeTag, TextDiff};
 use std::hint::black_box;
@@ -33,8 +35,35 @@ fn measure(label: &str, mut work: impl FnMut() -> usize) {
     );
 }
 
+// Consume both original byte strings independently so equal lines must match
+// on both sides. The two engines may emit different valid alignments.
+fn verify(old: &str, new: &str) {
+    let (mut a, mut b) = (old, new);
+    compare_lines(old, new, |kind, line| {
+        if kind != Change::Insert {
+            a = a.strip_prefix(line).expect("old line mismatch");
+        }
+        if kind != Change::Delete {
+            b = b.strip_prefix(line).expect("new line mismatch");
+        }
+    });
+    assert!(a.is_empty() && b.is_empty());
+
+    let (mut a, mut b) = (old, new);
+    for change in TextDiff::from_lines(old, new).iter_all_changes() {
+        if change.tag() != ChangeTag::Insert {
+            a = a.strip_prefix(change.value()).expect("old line mismatch");
+        }
+        if change.tag() != ChangeTag::Delete {
+            b = b.strip_prefix(change.value()).expect("new line mismatch");
+        }
+    }
+    assert!(a.is_empty() && b.is_empty());
+}
+
 fn sample(name: &str, a: &str, b: &str) {
     println!("{name}: {} -> {} bytes", a.len(), b.len());
+    verify(a, b);
     measure("lipan-diff", || {
         let mut count = 0;
         compare_lines(a, b, |kind, text| {
@@ -89,6 +118,7 @@ fn main() {
     });
     println!("{} index bytes", doc.index_bytes());
     sample("200 separated edits", &base, &sparse);
+    cases::run(sample);
     sample("all changed", &"old\n".repeat(4096), &"new\n".repeat(4096));
 }
 
@@ -141,27 +171,13 @@ mod tests {
             "\u{feff}一二三\n",
         ] {
             for new in ["x\na", "\r\n", "🚀\r", "🇳🇱\n", "\r\r\r", ""] {
-                let mut ours = (String::new(), String::new());
-                compare_lines(old, new, |k, t| {
-                    if k != Change::Insert {
-                        ours.0.push_str(t)
-                    }
-                    if k != Change::Delete {
-                        ours.1.push_str(t)
-                    }
-                });
-                let mut reference = (String::new(), String::new());
-                for c in TextDiff::from_lines(old, new).iter_all_changes() {
-                    if c.tag() != ChangeTag::Insert {
-                        reference.0.push_str(c.value());
-                    }
-                    if c.tag() != ChangeTag::Delete {
-                        reference.1.push_str(c.value());
-                    }
-                }
-                assert_eq!(ours, reference);
-                assert_eq!((ours.0.as_str(), ours.1.as_str()), (old, new));
+                verify(old, new);
             }
         }
+    }
+
+    #[test]
+    fn benchmark_inputs_replay() {
+        cases::run(|_, old, new| verify(old, new));
     }
 }
