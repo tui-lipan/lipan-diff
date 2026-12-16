@@ -401,6 +401,29 @@ impl Document {
         let count = self.current.count();
         let mut lo = delta.old.start.saturating_sub(2);
         let mut hi = previous_count.min(delta.old.end.saturating_add(2));
+        // With identical surrounding text, the only possible edit is
+        // this replacement. Undoing it restores the baseline.
+        if delta.old.len() == 1 && delta.new.len() == 1 {
+            if self.changes.len() == 0 {
+                self.changes.replace(0..0, std::iter::once(delta), 0);
+                return Edit {
+                    old: lo..hi,
+                    new: lo..hi,
+                };
+            }
+            if let Some(edit) = self.changes.single()
+                && edit.new == delta.old
+                && edit.old.len() == 1
+            {
+                if self.base.line(edit.old.start) == self.current.line(edit.new.start) {
+                    self.changes.clear();
+                }
+                return Edit {
+                    old: lo..hi,
+                    new: lo..hi,
+                };
+            }
+        }
         // A change confined to the only inserted run cannot disturb
         // any baseline match. Resize that run without scanning it again.
         if let Some(insert) = self.changes.single()

@@ -123,7 +123,9 @@ counts. The first `edits()` after a change may then build and cache the
 full slice. Frequent full reads favor updating that slice in place.
 `index_bytes()` includes the index and any retained slice capacity.
 
-Splitting or rejoining an owned row can reuse its string. When all
+Editing a single changed row or undoing it skips realignment when
+everything else matches the baseline. Splitting or rejoining an owned
+row can reuse its string. When all
 changes form one insertion, edits inside it preserve every baseline
 match and can resize it directly. Large changes can require substantial
 realignment or rebuilding the edit index.

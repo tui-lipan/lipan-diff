@@ -382,3 +382,28 @@ fn relative_edits_match_eager_reads_across_shifts_and_snapshot_switches() {
     assert!(lazy.edits_in(0..usize::MAX).next().is_none());
     check(&lazy);
 }
+
+#[test]
+fn single_replacement_and_undo_preserve_context_in_both_update_modes() {
+    let source = "head\nrepeat\nrepeat\nrepeat\ntail";
+    let at = source.find("repeat").unwrap() + "repeat\n".len();
+    for ranges in [true, false] {
+        let mut doc = Document::new(source, source);
+        let mut text = source.to_string();
+        let mut len = 6;
+        for value in ["tail", "π", "repeat"] {
+            text.replace_range(at..at + len, value);
+            let dirty = if ranges {
+                doc.replace_range(at..at + len, value).unwrap()
+            } else {
+                doc.update(text.clone())
+            };
+            assert_eq!(dirty.old, 0..5);
+            assert_eq!(dirty.new, dirty.old);
+            assert_eq!(doc.edits().len(), usize::from(value != "repeat"));
+            assert_eq!(doc.current(), text);
+            check(&doc);
+            len = value.len();
+        }
+    }
+}
