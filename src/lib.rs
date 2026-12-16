@@ -45,3 +45,8 @@ pub fn minimal_edits<T: Eq + Hash>(old: &[T], new: &[T]) -> Vec<Edit> {
     align::run(old, new, true, |e| result.push(e));
     result
 }
+
+mod inline;
+mod patch;
+pub use inline::{Granularity, TokenError, inline, inline_tokens};
+pub use patch::{InvalidLabel, Unified};

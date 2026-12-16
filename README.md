@@ -43,6 +43,45 @@ repeated input it may choose a longer alignment to limit work. Use
 `minimal_edits` for a shortest insertion and deletion script when quadratic
 time is acceptable. Both modes use linear auxiliary space.
 
+## Highlight changes within lines
+
+```rust
+use lipan_diff::{Granularity, inline, inline_tokens};
+
+let a = "let π = 3.14;";
+let b = "let π = 3.15;";
+let scalar = inline(a, b, Granularity::Scalars);
+assert_eq!(&b[scalar[0].new.clone()], "5");
+
+// A syntax highlighter can supply ordered, non-overlapping token ranges.
+// Passing the number as a single token highlights the entire literal.
+let numbers = std::iter::once(9..13);
+let spans = inline_tokens(a, b, numbers.clone(), numbers)?;
+assert_eq!(&b[spans[0].new.clone()], "3.15");
+# Ok::<(), lipan_diff::TokenError>(())
+```
+
+All intraline ranges are UTF-8 byte offsets. The code tokenizer groups
+identifiers and separates punctuation. Choose `Words` to group by whitespace,
+or enable the optional `graphemes` feature and select `Granularity::Graphemes`
+to keep user-perceived characters such as emoji sequences together.
+
+## Create unified patches
+
+```rust
+use lipan_diff::Unified;
+let patch = Unified::new("a\nb\n", "a\nc\n")
+    .labels("a/main.rs", "b/main.rs")?
+    .context(1);
+assert!(patch.to_string().contains("@@ -1,2 +1,2 @@"));
+# Ok::<(), lipan_diff::InvalidLabel>(())
+```
+
+Format the patch with `write!` to stream it into a file. Unified patches split
+on LF, keep CR bytes and mark missing final newlines. Header labels are
+verbatim display names. Use trusted paths when applying generated patches.
+For context-free patches Git needs `git apply --unidiff-zero`.
+
 ## License
 
 Available under MIT or Apache-2.0 at your option.
