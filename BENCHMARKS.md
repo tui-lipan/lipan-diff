@@ -57,23 +57,26 @@ unavailable `range` and `joined` match arm with
 ## Long editing sessions
 
 The [piece tree study](docs/performance/2026-12-16-piece-tree.md)
-measures the cost of revisiting scattered changes. Build the release
+measures the cost of revisiting scattered changes. The
+[relative index study](docs/performance/2026-12-16-relative-edits.md)
+compares deferred, local and complete reads after line-count changes. Build the release
 binary as above. Pick an available CPU in place of 11.
 
 ```bash
 for count in 8 128 1024 4096; do
-  for case in rewrite resize newline save viewport; do
+  for case in rewrite resize newline save viewport defer local burst periodic gap scan; do
     taskset -c 11 "$bin" --fragmented "$case" "$count"
   done
 done
 ```
 
 The columns are workload, outstanding changes, nanoseconds to apply the
-initial changes, median nanoseconds per step and final index bytes.
+initial changes, median nanoseconds per step and index bytes before
+and after reading the final full slice.
 With `--features stats_alloc`, the additional heap row gives live bytes
 after setup, allocations, reallocations and bytes requested during one
 warm 128-step batch. Use separate builds for timing and allocation counts.
-See the [protocol](docs/performance/2026-12-16-piece-tree.md#reproduction)
+See the [protocol](docs/performance/2026-12-16-relative-edits.md#reproduction)
 for the baseline and validation.
 
 ## Compare with Git

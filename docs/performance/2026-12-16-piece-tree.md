@@ -7,6 +7,9 @@ a row among 4,096 outstanding changes took 280 ns instead of 8,194 ns.
 The same operation with a full string read every 16 steps took 7,281 ns
 instead of 13,731 ns. How the caller consumes the result matters.
 
+The [relative index follow-up](2026-12-16-relative-edits.md) addresses
+the remaining line shifts and compares five ways to read the result.
+
 ## Results
 
 Median nanoseconds per step on 32,768 generated rows. Each cell gives
@@ -81,7 +84,7 @@ Use Rust 1.96.1, the locked release profile and the
 This run used one Linux x86-64 CPU (11 on Intel Core Ultra 5 338H).
 Make a separate worktree at `b6d454c` and copy the same
 `benchmarks/src/main.rs` and [fragmented.rs](../../benchmarks/src/fragmented.rs)
-into it. For each workload and count run six pairs of fresh processes,
+from `01e989e` into it. For each workload and count run six pairs of fresh processes,
 starting with the old binary on odd pairs and the new binary on even
 pairs. Use the median of each version's six process medians. Pool all
 30 setup times per version and history size. Run one separate instrumented

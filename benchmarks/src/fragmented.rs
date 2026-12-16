@@ -51,13 +51,28 @@ fn batch(
     mut check: Option<&mut String>,
 ) {
     for k in 0..BATCH {
-        let row = site(count, offset + if case == "viewport" { k } else { k / 2 });
-        let at = row * stride + 5;
-        let undo = k % 2 != 0;
+        let (row, undo) = if case == "burst" {
+            // Insert from bottom to top, then undo from top to bottom.
+            // Byte offsets of the next row stay valid in both directions.
+            let n = count.min(BATCH / 2);
+            let j = k % (2 * n);
+            let slot = if j < n { n - 1 - j } else { j - n };
+            let site = slot * (count / n) + (offset / n) % (count / n);
+            (site * (LINES / count) + 2, j >= n)
+        } else {
+            let i = if case == "viewport" { k } else { k / 2 };
+            (site(count, offset + i), k % 2 != 0)
+        };
+        let at = if case == "gap" {
+            (row + 4) * stride
+        } else {
+            row * stride + 5
+        };
         let (old, new) = match case {
+            "gap" => ("", "added\n"),
             "rewrite" => ("a", "b"),
             "resize" | "save" => ("", "π"),
-            "newline" => ("", "\n"),
+            "newline" | "local" | "defer" | "periodic" | "burst" | "scan" => ("", "\n"),
             "viewport" => {
                 let start = row.saturating_sub(20).min(LINES - 40);
                 for i in start..start + 40 {
@@ -70,7 +85,27 @@ fn batch(
         let (old, new) = if undo { (new, old) } else { (old, new) };
         let bytes = at..at + old.len();
         black_box(doc.replace_range(bytes.clone(), new).unwrap());
-        black_box(doc.edits());
+        match case {
+            "defer" | "burst" | "gap" => (),
+            "periodic" if k % 16 != 15 => (),
+            "local" => {
+                let start = row.saturating_sub(20);
+                for edit in doc.edits_in(start..start + 40) {
+                    black_box(edit);
+                }
+            }
+            "scan" => {
+                black_box(
+                    doc.edits()
+                        .iter()
+                        .map(|e| e.new.len() + e.old.len())
+                        .sum::<usize>(),
+                );
+            }
+            _ => {
+                black_box(doc.edits());
+            }
+        }
         black_box(doc.new_line(row));
         if case == "save" && k % 16 == 15 {
             black_box(doc.current());
@@ -132,9 +167,10 @@ pub fn run(case: &str, count: usize) {
         *ns = now.elapsed().as_nanos();
     }
     samples.sort_unstable();
+    let index = doc.index_bytes();
     verify(&doc, &text);
     println!(
-        "{case},{count},{setup},{:.2},{}",
+        "{case},{count},{setup},{:.2},{index},{}",
         samples[12] as f64 / BATCH as f64,
         doc.index_bytes()
     );
