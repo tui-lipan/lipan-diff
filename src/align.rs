@@ -7,10 +7,27 @@ use std::hash::Hash;
 const MAX_RADIUS: usize = 512;
 const MAX_DEPTH: u32 = 24;
 
-pub(crate) fn run<T: Eq + Hash>(a: &[T], b: &[T], exact: bool, mut emit: impl FnMut(Edit)) {
+pub(crate) fn run<T: Eq + Hash>(a: &[T], b: &[T], exact: bool, emit: impl FnMut(Edit)) {
+    solve(a, b, exact, None, emit)
+}
+
+pub(crate) fn text(a: &[&str], b: &[&str], emit: impl FnMut(Edit)) {
+    solve(a, b, false, Some(crate::index::indexed), emit)
+}
+
+type Index<T> = fn(&[T], &[T], usize, &mut dyn FnMut(Edit)) -> Option<()>;
+
+fn solve<T: Eq + Hash>(
+    a: &[T],
+    b: &[T],
+    exact: bool,
+    index: Option<Index<T>>,
+    mut emit: impl FnMut(Edit),
+) {
     let mut pending: Option<Edit> = None;
     let mut solver = Solver {
         exact,
+        index,
         fronts: Vec::new(),
         output: |edit: Edit| {
             if let Some(last) = &mut pending
@@ -30,14 +47,15 @@ pub(crate) fn run<T: Eq + Hash>(a: &[T], b: &[T], exact: bool, mut emit: impl Fn
     }
 }
 
-struct Solver<F> {
+struct Solver<T, F> {
+    index: Option<Index<T>>,
     exact: bool,
     fronts: Vec<isize>,
     output: F,
 }
 
-impl<F: FnMut(Edit)> Solver<F> {
-    fn visit<T: Eq + Hash>(&mut self, a: &[T], b: &[T], x: usize, y: usize, depth: u32) {
+impl<T: Eq + Hash, F: FnMut(Edit)> Solver<T, F> {
+    fn visit(&mut self, a: &[T], b: &[T], x: usize, y: usize, depth: u32) {
         let start = a.iter().zip(b).take_while(|(l, r)| l == r).count();
         let (x, y) = (x + start, y + start);
         let (a, b) = (&a[start..], &b[start..]);
@@ -62,11 +80,7 @@ impl<F: FnMut(Edit)> Solver<F> {
         if a.len().min(b.len()) > 1
             && !(a.len() > 64 && a.iter().all(|v| v == &a[0]) && !b.contains(&a[0]))
         {
-            if depth < MAX_DEPTH
-                && let Some((i, j)) = midpoint(a, b, &mut self.fronts)
-            {
-                self.visit(&a[..i], &b[..j], x, y, depth + 1);
-                self.visit(&a[i..], &b[j..], x + i, y + j, depth + 1);
+            if depth < MAX_DEPTH && self.try_split(a, b, x, y, depth) {
                 return;
             }
             if depth < MAX_DEPTH
@@ -105,10 +119,41 @@ impl<F: FnMut(Edit)> Solver<F> {
         });
     }
 
+    fn try_split(&mut self, a: &[T], b: &[T], x: usize, y: usize, depth: u32) -> bool {
+        let shorter = a.len().min(b.len());
+        let budget = (shorter / 64).clamp(128, MAX_RADIUS);
+        let mut point = None;
+        // Only index the trimmed root. Try a short wave first so a few
+        // changes far apart don't require a table for the entire file.
+        if let Some(index) = self.index.take().filter(|_| shorter >= 16) {
+            // The number of diagonal steps is quadratic in the radius.
+            // Keep this first attempt linear in the shorter input.
+            let radius = (shorter.isqrt() / 4).clamp(8, budget);
+            point = midpoint(a, b, &mut self.fronts, radius);
+            if point.is_none()
+                && index(a, b, budget, &mut |e| {
+                    (self.output)(Edit {
+                        old: x + e.old.start..x + e.old.end,
+                        new: y + e.new.start..y + e.new.end,
+                    });
+                })
+                .is_some()
+            {
+                return true;
+            }
+        }
+        let Some((i, j)) = point.or_else(|| midpoint(a, b, &mut self.fronts, budget)) else {
+            return false;
+        };
+        self.visit(&a[..i], &b[..j], x, y, depth + 1);
+        self.visit(&a[i..], &b[j..], x + i, y + j, depth + 1);
+        true
+    }
+
     // If every shorter-side token survives, the length difference is both
     // a lower bound and the exact edit cost. Prove this before emitting any
     // edits, then replay greedily so there is no need to buffer matches.
-    fn one_sided<T: Eq>(&mut self, a: &[T], b: &[T], x: usize, y: usize) -> bool {
+    fn one_sided(&mut self, a: &[T], b: &[T], x: usize, y: usize) -> bool {
         let insertion = a.len() < b.len();
         let (short, long) = if insertion { (a, b) } else { (b, a) };
         let extra = long.len() - short.len();
@@ -155,13 +200,15 @@ impl<F: FnMut(Edit)> Solver<F> {
 // Each diagonal stores the furthest x reached for k = x - y. The
 // opposing wave uses k' = len(a) - len(b) - k. A crossing locates a
 // shortest path without saving a triangular table of predecessors.
-fn midpoint<T: Eq>(a: &[T], b: &[T], storage: &mut Vec<isize>) -> Option<(usize, usize)> {
+fn midpoint<T: Eq>(
+    a: &[T],
+    b: &[T],
+    storage: &mut Vec<isize>,
+    budget: usize,
+) -> Option<(usize, usize)> {
     let n = a.len() as isize;
     let m = b.len() as isize;
     let delta = n - m;
-    // Grow the wavefront on longer files to avoid indexing thousands
-    // of unchanged rows for a few hundred scattered changes.
-    let budget = (a.len().min(b.len()) / 64).clamp(128, MAX_RADIUS);
     if delta.unsigned_abs() > 2 * budget {
         return None;
     }

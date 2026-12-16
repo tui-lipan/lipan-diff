@@ -275,3 +275,97 @@ fn line_boundaries_across_word_and_block_edges() {
         }
     }
 }
+
+#[test]
+fn rotations_preserve_the_longer_run_and_recheck_repeated_rows() {
+    let rows: Vec<_> = (0..128).map(|i| format!("row {i}\r\n")).collect();
+    for period in [128, 16] {
+        let middle: Vec<_> = rows[..period]
+            .iter()
+            .map(String::as_str)
+            .cycle()
+            .take(128)
+            .collect();
+        let mut old = vec!["prefix\n"];
+        old.extend(&middle);
+        old.push("end");
+        for offset in [25, 64, 96] {
+            let mut new = old.clone();
+            new[1..129].rotate_left(offset);
+            assert_eq!(line_distance(&old, &new), distance(&old, &new));
+        }
+    }
+}
+
+#[test]
+fn sampled_fingerprint_collisions_preserve_both_streams() {
+    // All variation is outside the sampled bytes. Exercise both a chain
+    // of collisions and a probe overflow followed by the general solver.
+    let rows: Vec<_> = (0..80)
+        .map(|i| format!("{}{:03}{}\n", "x".repeat(20), i, "z".repeat(70)))
+        .collect();
+    for n in [25, 80] {
+        let mut new: Vec<_> = rows[..n].iter().map(String::as_str).collect();
+        let old = new.clone();
+        new.reverse();
+        assert_eq!(line_distance(&old, &new), 2 * (n - 1));
+    }
+}
+
+#[test]
+fn pruned_repeated_rows_match_the_distance_oracle() {
+    let mut seed = 41_u32;
+    let mut pick = |n: usize| {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        (seed >> 16) as usize % n
+    };
+    let pool = [
+        "removed\n",
+        "é\r\n",
+        "📦\n",
+        "\n",
+        "}\n",
+        "x\r\n",
+        "added\n",
+    ];
+    for _ in 0..96 {
+        let n = 24 + pick(96);
+        let m = 24 + pick(96);
+        let mut old: Vec<_> = (0..n).map(|_| pool[pick(6)]).collect();
+        let mut new: Vec<_> = (0..m).map(|_| pool[1 + pick(6)]).collect();
+        old.push("old");
+        new.push("new");
+        assert_eq!(line_distance(&old, &new), distance(&old, &new));
+    }
+}
+
+#[test]
+fn unique_anchors_project_duplicate_gaps_to_original_rows() {
+    let rows: Vec<_> = (0..512).map(|i| format!("section {i}\n")).collect();
+    let mut old = Vec::new();
+    let mut new = Vec::new();
+    for row in &rows {
+        old.extend(["old\n", "removed\n", row, "}\n", "\n"]);
+        new.extend(["new\n", row, "\n", "}\n", "added\n"]);
+    }
+    // Both sides lose two exclusive rows and one of the swapped separators
+    // per section. Skipping a section marker can only recover one separator.
+    assert_eq!(line_distance(&old, &new), 6 * rows.len());
+}
+
+#[test]
+fn short_dense_matches_use_the_full_word_in_both_orientations() {
+    // The unique marker competes with a longer sequence of repeats.
+    // Even when the original gap exceeds the search budget, pruning
+    // leaves exactly 128 eligible rows on the short side.
+    let mut a = vec!["old\n"; 200];
+    a.push("marker\n");
+    a.extend(["repeat\n"; 127]);
+    let mut b = vec!["repeat\n"; 193];
+    b.push("marker\n");
+    b.extend(["new\n"; 200]);
+    let expected = distance(&a, &b);
+    assert_eq!(expected, a.len() + b.len() - 2 * 127);
+    assert_eq!(line_distance(&a, &b), expected);
+    assert_eq!(line_distance(&b, &a), expected);
+}

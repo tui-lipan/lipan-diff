@@ -55,8 +55,15 @@ For isolated replacements, both functions check whether any deleted token
 also occurs among the inserted tokens. If there is no overlap, the equal
 rows already form a longest common subsequence. On LF and CRLF files
 `compare_lines` can verify this while storing only the changed rows and
-the ranges between them. Shifts and ambiguous replacements still use the
-general solver.
+the ranges between them.
+
+For larger shifts and mixed edits, both comparison functions can build a
+single index of the changed middle. They check matches by content, skip
+tokens absent from the other side and align the remaining positions.
+Unique matches use a longest increasing subsequence. Small repeated
+sequences can use a bit-parallel shortest alignment. Larger repeated
+regions may use unique anchors and local refinement, so the placement
+of edits can change. Use `minimal_edits` when a shortest script is required.
 
 ## Maintain a working copy
 

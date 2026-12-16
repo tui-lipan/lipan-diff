@@ -193,7 +193,7 @@ pub fn compare<'a>(old: &[&'a str], new: &[&'a str], mut emit: impl FnMut(Change
             });
         }
     } else {
-        align::run(old, new, false, replace);
+        align::text(old, new, replace);
     }
     for &s in &old[previous..] {
         emit(Change::Equal, s);

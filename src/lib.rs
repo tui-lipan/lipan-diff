@@ -3,6 +3,7 @@
 #![doc = include_str!("../README.md")]
 
 mod align;
+mod index;
 mod text;
 use std::hash::Hash;
 use std::ops::Range;
