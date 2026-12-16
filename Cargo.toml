@@ -8,7 +8,7 @@ repository = "https://github.com/tui-lipan/lipan-diff"
 license = "MIT OR Apache-2.0"
 categories = ["algorithms", "text-processing"]
 keywords = ["diff", "patch", "myers", "editor", "incremental"]
-include = ["src/**", "tests/**", "README.md", "LICENSE-*", "Cargo.toml", "Cargo.lock"]
+include = ["src/**", "tests/**", "/README.md", "LICENSE-*", "Cargo.toml", "Cargo.lock"]
 
 [features]
 graphemes = ["dep:unicode-segmentation"]
