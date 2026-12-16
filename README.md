@@ -105,13 +105,16 @@ Reversed ranges, out-of-bounds offsets and split scalars return
 return **line intervals** in the old and new working copies, including
 local context. `edits()` always compares the baseline to the current text.
 
-Range edits share unchanged pieces and their line indices. Read visible
-rows with `new_line`. The first `current()` after an edit may join and
-cache the entire string. Switching back to a complete snapshot with
-`update` can also rebuild the line index. Range edits can shift later
-pieces and cached edits. When all changes form one inserted block,
-edits inside it preserve every baseline match and can resize the block
-directly. Other large changes can require substantial realignment. Distant alignments remain stable, so repeated
+Range edits share unchanged text and line indices. A balanced piece tree
+tracks byte and line counts, so resizing a row leaves later pieces in
+place. Read visible rows with `new_line`. The first `current()` after an
+edit may join and cache the entire string. Switching back to a complete
+snapshot with `update` can also rebuild the line index.
+
+Changes to the line or edit count can shift later cached edits. When all
+changes form one inserted block, edits inside it preserve every baseline
+match and can resize the block directly. Other large changes can require
+substantial realignment. Distant alignments remain stable, so repeated
 text may align differently from a fresh comparison. Call `rebuild` to
 discard those historical choices.
 

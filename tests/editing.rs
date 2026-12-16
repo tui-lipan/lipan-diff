@@ -193,6 +193,15 @@ fn distant_ranges_survive_snapshot_switch_and_rebuild() {
     assert_eq!(doc.edits().len(), 512);
     assert_eq!(doc.current(), text);
     check(&doc);
+    let saved = doc.clone();
+    let cut = text.find("item_0017").unwrap()..text.find("item_4021").unwrap();
+    doc.replace_range(cut.clone(), "π\r\n新").unwrap();
+    text.replace_range(cut, "π\r\n新");
+    assert_eq!(doc.current(), text);
+    assert_eq!(doc.current_byte_len(), text.len());
+    assert_eq!(saved.edits().len(), 512);
+    check(&saved);
+    check(&doc);
     doc.rebuild();
     check(&doc);
     let cloned = doc.clone();
@@ -243,4 +252,25 @@ fn edits_confined_to_an_insertion_keep_its_unchanged_neighbors() {
     doc.replace_range(5..at, "").unwrap();
     assert_eq!(doc.current(), base);
     assert!(doc.edits().is_empty());
+}
+
+#[test]
+fn undoing_temporary_rows_rejoins_shared_slices_with_other_edits_active() {
+    let base: std::sync::Arc<str> = (0..2048)
+        .map(|i| format!("row {i:04}\r\n"))
+        .collect::<String>()
+        .into();
+    let mut doc = Document::new(base.clone(), base.clone());
+    doc.replace_range(0..3, "new").unwrap();
+    let initial = doc.index_bytes();
+    for row in 8..2048 {
+        let at = row * 10;
+        let temp = "試\r\n";
+        doc.replace_range(at..at, temp).unwrap();
+        doc.replace_range(at..at + temp.len(), "").unwrap();
+    }
+    assert_eq!(doc.current(), base.replacen("row", "new", 1));
+    assert_eq!(doc.edits().len(), 1);
+    assert!(doc.index_bytes() < initial + 1024);
+    check(&doc);
 }

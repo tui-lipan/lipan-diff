@@ -272,7 +272,7 @@ impl Document {
         &self.changes
     }
 
-    /// Heap capacity in bytes of the line indices, piece descriptors and
+    /// Heap capacity in bytes of the line indices, piece tree and
     /// cached edits. Shared indices count once. Excludes strings, reference
     /// counting overhead and temporary alignment workspace.
     pub fn index_bytes(&self) -> usize {
@@ -342,8 +342,9 @@ impl Document {
     /// Replace a UTF-8 byte range in the working copy. Returns the same
     /// kind of line refresh interval as [Self::update]. An unchanged range
     /// returns an empty interval. Unchanged text is shared between pieces.
-    /// Work can grow with the number of pieces and edits following the
-    /// change, as well as the size of the affected alignment window.
+    /// A balanced tree locates the affected pieces by byte and line count.
+    /// Work also depends on the touched text and alignment window. A change
+    /// in line or edit count can still shift subsequent cached edit ranges.
     ///
     /// # Errors
     /// Returns [InvalidRange] without changing the document if either
