@@ -16,9 +16,19 @@ impl<'a> Input<'a> {
     }
 }
 
-struct Patch<'a> {
-    range: Range<usize>,
-    text: &'a str,
+type Patch<'a> = (Range<usize>, &'a str);
+
+fn apply(doc: &mut Document, patches: &[Patch<'_>], batch: bool) -> usize {
+    if batch {
+        return black_box(doc.replace_ranges(patches).unwrap()).new.start;
+    }
+    let mut row = 0;
+    for (range, text) in patches {
+        row = black_box(doc.replace_range(range.clone(), text).unwrap())
+            .new
+            .start;
+    }
+    row
 }
 
 fn verify(doc: &Document, expected: &str) {
@@ -45,7 +55,9 @@ fn percentile(sorted: &[u128], permille: usize) -> u128 {
     sorted[(sorted.len() * permille).div_ceil(1000) - 1]
 }
 
-pub fn run(path: &str, mode: &str) {
+pub fn run(path: &str, label: &str, detailed: bool) {
+    let batch = label.starts_with("batch-");
+    let mode = label.strip_prefix("batch-").unwrap_or(label);
     let source = std::fs::read(path).unwrap();
     let mut input = Input(source.strip_prefix(b"LDT1").expect("expected LDT1 trace"));
     let initial = input.text();
@@ -56,10 +68,7 @@ pub fn run(path: &str, mode: &str) {
     for _ in 0..count {
         let first = patches.len();
         for _ in 0..input.number() {
-            patches.push(Patch {
-                range: input.number()..input.number(),
-                text: input.text(),
-            });
+            patches.push((input.number()..input.number(), input.text()));
         }
         txns.push(first..patches.len());
     }
@@ -74,10 +83,18 @@ pub fn run(path: &str, mode: &str) {
                 let base: Arc<str> = text.as_str().into();
                 doc = Document::new(base.clone(), base);
             }
-            for patch in &patches[txn.clone()] {
+            let transaction = &patches[txn.clone()];
+            let step = if batch { transaction.len().max(1) } else { 1 };
+            for group in transaction.chunks(step) {
                 let before = text.clone();
-                text.replace_range(patch.range.clone(), patch.text);
-                let dirty = doc.replace_range(patch.range.clone(), patch.text).unwrap();
+                for (range, value) in group {
+                    text.replace_range(range.clone(), value);
+                }
+                let dirty = if batch {
+                    doc.replace_ranges(group).unwrap()
+                } else {
+                    doc.replace_range(group[0].0.clone(), group[0].1).unwrap()
+                };
                 let mut prior = lines(&before);
                 let next = lines(&text);
                 prior.splice(dirty.old, next[dirty.new].iter().copied());
@@ -92,20 +109,19 @@ pub fn run(path: &str, mode: &str) {
     let mut saved = initial.to_owned();
     let start = if mode == "empty" { 0 } else { count / 4 };
     let skip = txns[start].start;
-    for patch in &patches[..skip] {
-        saved.replace_range(patch.range.clone(), patch.text);
+    for (range, text) in &patches[..skip] {
+        saved.replace_range(range.clone(), text);
     }
     let base: Arc<str> = saved.into();
     let mut doc = Document::new(base.clone(), base);
     let mut samples = Vec::with_capacity(count - start);
+    #[cfg(feature = "stats_alloc")]
+    let mut allocations = Vec::with_capacity(count - start);
     for (i, txn) in txns[start..].iter().enumerate() {
+        #[cfg(feature = "stats_alloc")]
+        let region = stats_alloc::Region::new(crate::ALLOC);
         let now = Instant::now();
-        let mut row = 0;
-        for patch in &patches[txn.clone()] {
-            let dirty = doc.replace_range(patch.range.clone(), patch.text).unwrap();
-            row = dirty.new.start;
-            black_box(dirty);
-        }
+        let row = apply(&mut doc, &patches[txn.clone()], batch);
         match mode {
             "empty" | "local" | "periodic" => {
                 let top = row.saturating_sub(20);
@@ -125,9 +141,28 @@ pub fn run(path: &str, mode: &str) {
         }
         black_box(doc.new_line(row));
         samples.push(now.elapsed().as_nanos());
+        #[cfg(feature = "stats_alloc")]
+        allocations.push(region.change());
     }
     let bytes = doc.index_bytes();
     verify(&doc, final_text);
+    if detailed {
+        for (i, ns) in samples.iter().enumerate() {
+            let at = i + start;
+            let n = txns[at].len();
+            #[cfg(feature = "stats_alloc")]
+            {
+                let heap = &allocations[i];
+                println!(
+                    "{at},{n},{ns},{},{},{}",
+                    heap.allocations, heap.reallocations, heap.bytes_allocated
+                );
+            }
+            #[cfg(not(feature = "stats_alloc"))]
+            println!("{at},{n},{ns}");
+        }
+        return;
+    }
     let worst = samples
         .iter()
         .enumerate()
@@ -137,7 +172,7 @@ pub fn run(path: &str, mode: &str) {
         + start;
     samples.sort_unstable();
     println!(
-        "{mode},{},{},{},{},{},{},{},{},{},{}",
+        "{label},{},{},{},{},{},{},{},{},{},{}",
         samples.len(),
         patches.len() - skip,
         percentile(&samples, 500),

@@ -138,6 +138,10 @@ impl Pieces {
         (self.tree.lines, self.tree.bytes)
     }
 
+    pub fn chunk(&self, byte: usize) -> Option<&str> {
+        self.tree.chunk(byte)
+    }
+
     pub fn text(&self) -> &str {
         if let Some(span) = self.tree.single() {
             return span.text();
@@ -203,13 +207,64 @@ impl Pieces {
                 new: first..self.tree.lines - (previous - end),
             }));
         }
+        self.replace_with(range, text.len(), |_, body| body.push_str(text))
+    }
+
+    pub fn replace_group(
+        &mut self,
+        group: &[(Range<usize>, &str)],
+    ) -> Result<Option<Edit>, InvalidRange> {
+        let start = group.last().unwrap().0.start;
+        let end = group[0].0.end;
+        let size = group
+            .iter()
+            .fold(end - start, |len, (r, s)| len - r.len() + s.len());
+        let fill = |source: &Self, body: &mut String| {
+            let mut pos = start;
+            for (range, text) in group.iter().rev() {
+                source.append_gap(body, pos..range.start);
+                body.push_str(text);
+                pos = range.end;
+            }
+        };
+        // Preserve the in-place path for small edits inside a long row.
+        // Otherwise write directly into the new piece, even on large pastes.
+        if self.tree.can_reuse_line(start..end, size) {
+            let mut body = String::with_capacity(size);
+            fill(self, &mut body);
+            return self.replace(start..end, &body);
+        }
+        self.replace_with(start..end, size, fill)
+    }
+
+    fn append_gap(&self, out: &mut String, mut gap: Range<usize>) {
+        while !gap.is_empty() {
+            let chunk = self.chunk(gap.start).unwrap();
+            let n = chunk.len().min(gap.len());
+            out.push_str(&chunk[..n]);
+            gap.start += n;
+        }
+    }
+
+    fn replace_with(
+        &mut self,
+        range: Range<usize>,
+        size: usize,
+        fill: impl FnOnce(&Self, &mut String),
+    ) -> Result<Option<Edit>, InvalidRange> {
         let (mut first, offset) = self.tree.locate(range.start)?;
         let (last, end_offset) = if range.is_empty() {
             (first, offset)
         } else {
             self.tree.locate(range.end)?
         };
-        let mut body = String::new();
+        let last_line = self.line(last);
+        let suffix = if end_offset == 0 {
+            0
+        } else {
+            last_line.unwrap().len() - end_offset
+        };
+        let mut body = String::with_capacity(offset + size + suffix);
         // An insertion can extend an unterminated last row or turn a
         // preceding lone CR into CRLF. Include that boundary in the scan.
         if offset > 0 {
@@ -221,9 +276,9 @@ impl Pieces {
                 body.push_str(prev);
             }
         }
-        body.push_str(text);
+        fill(self, &mut body);
         let mut end = last;
-        if let Some(line) = self.line(last)
+        if let Some(line) = last_line
             && (end_offset != 0 || (!body.is_empty() && !body.ends_with('\n')))
         {
             body.push_str(&line[end_offset..]);

@@ -69,6 +69,11 @@ pub fn exercise(input: &[u8]) {
         let range = start..end;
         if text.get(range.clone()).is_none() {
             let prior = doc.edits().to_vec();
+            let end = text.len();
+            assert_eq!(
+                doc.replace_ranges(&[(end..end, "x"), (range.clone(), value)]),
+                Err(InvalidRange)
+            );
             assert_eq!(doc.replace_range(range, value), Err(InvalidRange));
             assert_eq!(doc.edits(), prior);
         } else {
@@ -77,6 +82,13 @@ pub fn exercise(input: &[u8]) {
             text.replace_range(range.clone(), value);
             let dirty = if op[3] & 3 == 1 {
                 doc.update(text.as_str())
+            } else if op[3] & 3 == 2 {
+                let left = start.saturating_sub((op[3] >> 5) as usize);
+                let at = previous.floor_char_boundary(left);
+                let extra = PARTS[op[1] as usize % PARTS.len()];
+                text.insert_str(at, extra);
+                doc.replace_ranges(&[(range, value), (at..at, extra)])
+                    .unwrap()
             } else {
                 doc.replace_range(range, value).unwrap()
             };

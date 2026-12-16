@@ -106,6 +106,28 @@ p99, p99.9, maximum (all times in ns), zero-based slowest transaction
 in the original trace, final index bytes and edit count. Read modes
 and timing boundaries are in the [protocol](docs/performance/2026-12-16-hardening.md#protocol).
 
+Prefix a read mode or `verify` with `batch-` to pass one transaction to
+`Document::replace_ranges`. This requires descending, disjoint ranges
+within every transaction. The batch verifier checks each transaction
+against the same string oracle. Compare with the sequential verifier
+above, which checks each individual patch.
+
+```bash
+for mode in batch-verify local batch-local; do
+  "$bin" --replay "$scratch/sveltecomponent.ldt" "$mode"
+done
+for mode in local batch-local; do
+  "$bin" --transactions "$scratch/sveltecomponent.ldt" "$mode" > "$scratch/$mode.csv"
+done
+```
+
+`--transactions` uses the same timing loop and writes one row per timed
+transaction after verification. The columns give the original zero-based
+transaction number, patch count and elapsed nanoseconds. A build with
+`stats_alloc` adds allocations, reallocations and requested bytes.
+Use the uninstrumented build for latency. The simulated viewport follows
+the start of the final refresh interval, which can differ between modes.
+
 For allocator measurements run a separate build.
 
 ```bash

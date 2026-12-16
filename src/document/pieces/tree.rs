@@ -121,30 +121,52 @@ impl Tree {
         }
     }
 
+    // Return the owning span, preceding row count and local byte.
+    fn at_byte(&self, byte: usize) -> Option<(&Span, usize, usize)> {
+        match &self.entries {
+            Entries::Branch(children) => {
+                let (i, lines, local) = by_byte(children, byte, |c| (c.lines, c.bytes))?;
+                let (span, row, offset) = children[i].at_byte(local)?;
+                Some((span, lines + row, offset))
+            }
+            Entries::Leaf(spans) => {
+                let (i, lines, local) = by_byte(spans, byte, |s| (s.rows.len(), s.bytes))?;
+                Some((&spans[i], lines, local))
+            }
+        }
+    }
+
+    pub fn can_reuse_line(&self, range: Range<usize>, size: usize) -> bool {
+        self.at_byte(range.start).is_some_and(|(span, _, local)| {
+            local > 0
+                && range.len() < span.bytes - local
+                && size < span.bytes
+                && span.data.count() == 1
+                && matches!(span.data.source, super::Source::Local(_))
+                && Arc::strong_count(&span.data) == 1
+        })
+    }
+
+    pub fn chunk(&self, byte: usize) -> Option<&str> {
+        if byte == self.bytes {
+            return Some("");
+        }
+        let (span, _, local) = self.at_byte(byte)?;
+        span.text().get(local..)
+    }
+
     pub fn locate(&self, byte: usize) -> Result<(usize, usize), InvalidRange> {
         if byte == self.bytes {
             return Ok((self.lines, 0));
         }
-        match &self.entries {
-            Entries::Branch(children) => {
-                let (i, lines, local) =
-                    by_byte(children, byte, |c| (c.lines, c.bytes)).ok_or(InvalidRange)?;
-                let (row, offset) = children[i].locate(local)?;
-                Ok((lines + row, offset))
-            }
-            Entries::Leaf(spans) => {
-                let (i, lines, local) =
-                    by_byte(spans, byte, |s| (s.rows.len(), s.bytes)).ok_or(InvalidRange)?;
-                let span = &spans[i];
-                let pos = span.data.starts[span.rows.start] + local;
-                if !span.data.source.is_char_boundary(pos) {
-                    return Err(InvalidRange);
-                }
-                let starts = &span.data.starts[span.rows.clone()];
-                let row = starts.partition_point(|&offset| offset <= pos) - 1;
-                Ok((lines + row, pos - starts[row]))
-            }
+        let (span, lines, local) = self.at_byte(byte).ok_or(InvalidRange)?;
+        let pos = span.data.starts[span.rows.start] + local;
+        if !span.data.source.is_char_boundary(pos) {
+            return Err(InvalidRange);
         }
+        let starts = &span.data.starts[span.rows.clone()];
+        let row = starts.partition_point(|&offset| offset <= pos) - 1;
+        Ok((lines + row, pos - starts[row]))
     }
 
     // An owned span can change size in both dimensions without a splice.

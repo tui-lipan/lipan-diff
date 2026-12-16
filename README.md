@@ -103,9 +103,31 @@ doc.replace_range(end..end, "violet\n")?;
 
 `replace_range` takes half-open UTF-8 byte offsets in the current text.
 Reversed ranges, out-of-bounds offsets and split scalars return
-`InvalidRange` without modifying the document. Both update methods
+`InvalidRange` without modifying the document. All update methods
 return **line intervals** in the old and new working copies, including
 local context. `edits()` always compares the baseline to the current text.
+
+For multi-cursor edits, pass disjoint ranges in **descending byte order**.
+Every offset refers to the same working copy before the call. A range
+may end where the preceding one starts. Insertions at the same offset
+appear in reverse order, as with successive `replace_range` calls.
+
+```rust
+use lipan_diff::{Document, InvalidRange};
+
+let text = "red\ngreen\nblue\n";
+let mut doc = Document::new(text, text);
+let dirty = doc.replace_ranges(&[(10..14, "sky"), (0..3, "rose")])?;
+assert_eq!(doc.current(), "rose\ngreen\nsky\n");
+assert_eq!(dirty.new, 0..3);
+# Ok::<(), InvalidRange>(())
+```
+
+`replace_ranges` checks the whole batch before writing. Overlapping,
+out-of-order or invalid ranges leave the document untouched. Nearby
+patches can share alignment work, so hunk placement may differ from
+sequential edits. The returned line interval covers all affected rows,
+including unchanged rows between distant edits.
 
 Range edits share unchanged text and line indices. A balanced piece tree
 tracks byte and line counts, so resizing a row leaves later pieces in

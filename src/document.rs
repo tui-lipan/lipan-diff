@@ -4,6 +4,7 @@ use crate::{
 };
 use std::{fmt, ops::Range, sync::Arc};
 
+mod batch;
 mod changes;
 mod pieces;
 use changes::Changes;
@@ -201,8 +202,9 @@ fn with_parts<'a, R>(
 }
 
 /// A fixed baseline and editable current snapshot, with cached line offsets
-/// and ordered replacements. Use [Document::replace_range] for known byte
-/// edits or [Document::update] for a complete snapshot.
+/// and ordered replacements. Use [Document::replace_range] for one known
+/// byte edit, [Document::replace_ranges] for a batch or [Document::update]
+/// for a complete snapshot.
 /// Both sides can share existing `Arc<str>` snapshots.
 #[derive(Clone, Debug)]
 pub struct Document {
@@ -375,17 +377,24 @@ impl Document {
         range: Range<usize>,
         replacement: &str,
     ) -> Result<Edit, InvalidRange> {
+        self.apply(|pieces| pieces.replace(range, replacement))
+    }
+
+    fn apply(
+        &mut self,
+        replace: impl FnOnce(&mut Pieces) -> Result<Option<Edit>, InvalidRange>,
+    ) -> Result<Edit, InvalidRange> {
         let previous_count = self.current.count();
         let delta = match &mut self.current {
             Working::Flat(s) => {
                 let mut pieces = Pieces::new(s.clone());
-                let delta = pieces.replace(range, replacement)?;
+                let delta = replace(&mut pieces)?;
                 if delta.is_some() {
                     self.current = Working::Split(pieces);
                 }
                 delta
             }
-            Working::Split(s) => s.replace(range, replacement)?,
+            Working::Split(s) => replace(s)?,
         };
         let Some(delta) = delta else {
             return Ok(Edit::default());

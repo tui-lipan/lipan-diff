@@ -23,7 +23,7 @@ scripts/fuzz-editing -runs=1000000
 FUZZ_TARGET=indexed scripts/fuzz-editing -runs=100000 -max_len=128
 ```
 
-The first target compares UTF-8 byte edits, invalid ranges, snapshot
+The first target compares single and batched UTF-8 edits, invalid ranges, snapshot
 updates, clones, rebuilds and visible rows with a string and an independent
 line splitter. The second compares an indexed history against an eager
 slice reader with 384 initial edits. Both run with assertions and overflow
