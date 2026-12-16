@@ -51,33 +51,45 @@ impl<F: FnMut(Edit)> Solver<F> {
         if a.is_empty() && b.is_empty() {
             return;
         }
-        if !a.is_empty() && !b.is_empty() {
-            if a.len() == 1 || b.len() == 1 {
-                let found = if a.len() == 1 {
-                    b.iter().position(|v| v == &a[0]).map(|j| (0, j))
-                } else {
-                    a.iter().position(|v| v == &b[0]).map(|i| (i, 0))
-                };
-                if let Some((i, j)) = found {
-                    (self.output)(Edit {
-                        old: x..x + i,
-                        new: y..y + j,
-                    });
-                    (self.output)(Edit {
-                        old: x + i + 1..x + a.len(),
-                        new: y + j + 1..y + b.len(),
-                    });
-                    return;
-                }
-            } else if a.len() > 64 && a.iter().all(|v| v == &a[0]) && !b.contains(&a[0]) {
-                // A homogeneous region can be ruled out in one pass.
-            } else if depth < MAX_DEPTH
+        // A nonempty one-sided edit after trimming must have at least
+        // two extra tokens, one at each end. This also handles a single
+        // surviving token surrounded by insertions or deletions.
+        if a.len().abs_diff(b.len()) >= 2 && self.one_sided(a, b, x, y) {
+            return;
+        }
+        // With no one-sided script, a lone token cannot match. A large
+        // homogeneous region can also be ruled out with one linear pass.
+        if a.len().min(b.len()) > 1
+            && !(a.len() > 64 && a.iter().all(|v| v == &a[0]) && !b.contains(&a[0]))
+        {
+            if depth < MAX_DEPTH
                 && let Some((i, j)) = midpoint(a, b, &mut self.fronts)
             {
                 self.visit(&a[..i], &b[..j], x, y, depth + 1);
                 self.visit(&a[i..], &b[j..], x + i, y + j, depth + 1);
                 return;
-            } else if self.exact {
+            }
+            if depth < MAX_DEPTH
+                && let Some((anchors, complete)) = sparse(a, b, self.exact)
+            {
+                let (mut l, mut r) = (0, 0);
+                for (i, j) in anchors.into_iter().chain([(a.len(), b.len())]) {
+                    if l < i || r < j {
+                        if complete {
+                            (self.output)(Edit {
+                                old: x + l..x + i,
+                                new: y + r..y + j,
+                            });
+                        } else {
+                            self.visit(&a[l..i], &b[r..j], x + l, y + r, depth + 1);
+                        }
+                    }
+                    l = i + 1;
+                    r = j + 1;
+                }
+                return;
+            }
+            if self.exact {
                 // A fixed split on one axis keeps stack depth logarithmic
                 // even for very skewed inputs.
                 let i = a.len() / 2;
@@ -85,32 +97,58 @@ impl<F: FnMut(Edit)> Solver<F> {
                 self.visit(&a[..i], &b[..j], x, y, depth + 1);
                 self.visit(&a[i..], &b[j..], x + i, y + j, depth + 1);
                 return;
-            } else if depth < MAX_DEPTH {
-                let (anchors, complete) = sparse(a, b);
-                if !anchors.is_empty() {
-                    let (mut l, mut r) = (0, 0);
-                    for (i, j) in anchors.into_iter().chain([(a.len(), b.len())]) {
-                        if l < i || r < j {
-                            if complete {
-                                (self.output)(Edit {
-                                    old: x + l..x + i,
-                                    new: y + r..y + j,
-                                });
-                            } else {
-                                self.visit(&a[l..i], &b[r..j], x + l, y + r, depth + 1);
-                            }
-                        }
-                        l = i + 1;
-                        r = j + 1;
-                    }
-                    return;
-                }
             }
         }
         (self.output)(Edit {
             old: x..x + a.len(),
             new: y..y + b.len(),
         });
+    }
+
+    // If every shorter-side token survives, the length difference is both
+    // a lower bound and the exact edit cost. Prove this before emitting any
+    // edits, then replay greedily so there is no need to buffer matches.
+    fn one_sided<T: Eq>(&mut self, a: &[T], b: &[T], x: usize, y: usize) -> bool {
+        let insertion = a.len() < b.len();
+        let (short, long) = if insertion { (a, b) } else { (b, a) };
+        let extra = long.len() - short.len();
+        let mut skipped = 0;
+        for (i, token) in short.iter().enumerate() {
+            while token != &long[i + skipped] {
+                skipped += 1;
+                if skipped > extra {
+                    return false;
+                }
+            }
+        }
+        let mut gap = |i, start, end| {
+            (self.output)(if insertion {
+                Edit {
+                    old: x + i..x + i,
+                    new: y + start..y + end,
+                }
+            } else {
+                Edit {
+                    old: x + start..x + end,
+                    new: y + i..y + i,
+                }
+            });
+        };
+        let mut j = 0;
+        for (i, token) in short.iter().enumerate() {
+            let start = j;
+            while token != &long[j] {
+                j += 1;
+            }
+            if start < j {
+                gap(i, start, j);
+            }
+            j += 1;
+        }
+        if j < long.len() {
+            gap(short.len(), j, long.len());
+        }
+        true
     }
 }
 
@@ -130,9 +168,12 @@ fn midpoint<T: Eq>(a: &[T], b: &[T], storage: &mut Vec<isize>) -> Option<(usize,
     let radius = budget.min((a.len() + b.len()).div_ceil(2)) as isize;
     let center = radius + 1;
     let width = (2 * center + 1) as usize;
-    storage.resize(2 * width, -1);
+    // Every layer reads only its predecessor's diagonals. Reuse storage
+    // without clearing the whole wavefront for each recursive split.
+    if storage.len() < 2 * width {
+        storage.resize(2 * width, -1);
+    }
     let used = &mut storage[..2 * width];
-    used.fill(-1);
     let (front, back) = used.split_at_mut(width);
     front[center as usize + 1] = 0;
     back[center as usize + 1] = 0;
@@ -218,14 +259,22 @@ struct Link {
     prev: usize,
 }
 
+type Anchors = (Vec<(usize, usize)>, bool);
+
 // Hunt-Szymanski on rare tokens. The occurrence lists are threaded in
 // one flat array, so a file with unique lines needs no per-line allocation.
-// A dense match matrix gets a second pass in the gaps between anchors.
-fn sparse<T: Eq + Hash>(a: &[T], b: &[T]) -> (Vec<(usize, usize)>, bool) {
+// Exact mode must see every pair, so decline dense inputs and use
+// Hirschberg there. Otherwise refine only the gaps between rare anchors.
+fn sparse<T: Eq + Hash>(a: &[T], b: &[T], exact: bool) -> Option<Anchors> {
     const NONE: usize = usize::MAX;
     let mut heads: HashMap<&T, (usize, usize, usize)> = HashMap::new();
     let mut prev = Vec::with_capacity(b.len());
     for (j, key) in b.iter().enumerate() {
+        // Avoid repeated rehashing for high-cardinality inputs without
+        // reserving a full-size map for homogeneous or repetitive text.
+        if j == 64 && heads.len() > 32 {
+            heads.reserve((b.len() - j).min(65_536));
+        }
         let head = heads.entry(key).or_insert((NONE, 0, 0));
         prev.push(head.0);
         *head = (j, head.1 + 1, 0);
@@ -236,9 +285,19 @@ fn sparse<T: Eq + Hash>(a: &[T], b: &[T]) -> (Vec<(usize, usize)>, bool) {
     let mut unique = 0;
     let mut repeated = false;
     let mut pairs = 0usize;
-    for key in a {
-        if let Some((_, right, left)) = heads.get_mut(key) {
+    // If the entire match matrix is already increasing, all its pairs
+    // are the LCS and there is no need to build predecessor links.
+    let mut ordered = Some(Vec::new());
+    for (i, key) in a.iter().enumerate() {
+        if let Some((j, right, left)) = heads.get_mut(key) {
             *left += 1;
+            if let Some(matches) = &mut ordered {
+                if *right == 1 && matches.last().is_none_or(|&(_, last)| last < *j) {
+                    matches.push((i, *j));
+                } else {
+                    ordered = None;
+                }
+            }
             pairs = pairs.saturating_add(*right);
             match (*right, *left) {
                 (1, 1) => unique += 1,
@@ -250,10 +309,16 @@ fn sparse<T: Eq + Hash>(a: &[T], b: &[T]) -> (Vec<(usize, usize)>, bool) {
             }
         }
     }
-    let anchors_only = unique > 0 && repeated;
+    if let Some(matches) = ordered {
+        return Some((matches, true));
+    }
+    let anchors_only = !exact && unique > 0 && repeated;
     let complete = !anchors_only && pairs <= a.len().saturating_add(b.len()).saturating_mul(4);
-    let mut tails: Vec<usize> = Vec::new();
-    let mut links: Vec<Link> = Vec::new();
+    if exact && !complete {
+        return None;
+    }
+    let mut tails: Vec<usize> = Vec::with_capacity(unique);
+    let mut links: Vec<Link> = Vec::with_capacity(unique);
     for (i, key) in a.iter().enumerate() {
         let Some(&(mut j, count, left_count)) = heads.get(key) else {
             continue;
@@ -262,7 +327,11 @@ fn sparse<T: Eq + Hash>(a: &[T], b: &[T]) -> (Vec<(usize, usize)>, bool) {
             continue;
         }
         while j != NONE {
-            let k = tails.partition_point(|&idx| links[idx].right < j);
+            let k = if tails.last().is_none_or(|&idx| links[idx].right < j) {
+                tails.len()
+            } else {
+                tails.partition_point(|&idx| links[idx].right < j)
+            };
             if k == tails.len() || links[tails[k]].right > j {
                 let idx = links.len();
                 links.push(Link {
@@ -296,7 +365,7 @@ fn sparse<T: Eq + Hash>(a: &[T], b: &[T]) -> (Vec<(usize, usize)>, bool) {
             }
         }
         matches.reverse();
-        return (matches, true);
+        return Some((matches, true));
     }
     let mut matches = Vec::with_capacity(tails.len());
     let mut idx = tails.last().copied().unwrap_or(NONE);
@@ -306,5 +375,5 @@ fn sparse<T: Eq + Hash>(a: &[T], b: &[T]) -> (Vec<(usize, usize)>, bool) {
         idx = node.prev;
     }
     matches.reverse();
-    (matches, complete)
+    Some((matches, complete))
 }

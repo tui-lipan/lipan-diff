@@ -209,3 +209,33 @@ fn shifted_runs_with_sparse_positional_mismatches_keep_the_interior() {
     b.push("extra");
     assert_eq!(line_distance(&a, &b), 7);
 }
+
+#[test]
+fn sparse_alignment_checks_equality_even_when_all_hashes_collide() {
+    #[derive(Debug, PartialEq, Eq)]
+    struct Token(usize);
+    impl std::hash::Hash for Token {
+        fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+            state.write_u8(0);
+        }
+    }
+
+    // The edit distance exceeds the wavefront budget. Every eighth token
+    // in the second input has two possible matches in the first.
+    let a: Vec<_> = (0..512).map(|i| Token(i / 2)).collect();
+    let b: Vec<_> = (0..512)
+        .map(|i| Token(if i % 8 == 3 { i / 2 } else { i + 512 }))
+        .collect();
+    let best = distance(&a, &b);
+    assert_eq!(verify(&a, &b, &minimal_edits(&a, &b)), best);
+    assert_eq!(verify(&a, &b, &edits(&a, &b)), best);
+}
+
+#[test]
+fn one_sided_edits_keep_every_token_in_the_shorter_sequence() {
+    let a: Vec<_> = (0..512).map(|i| i % 7).collect();
+    let b: Vec<_> = a.iter().flat_map(|&v| [8, v, 9]).collect();
+    for (old, new) in [(&a, &b), (&b, &a)] {
+        assert_eq!(verify(old, new, &edits(old, new)), b.len() - a.len());
+    }
+}
