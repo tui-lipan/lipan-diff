@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="253" viewBox="0 0 640 253" role="img" aria-labelledby="title description" font-family="DejaVu Sans, sans-serif">
+  <title id="title">Comparing two revisions of the terminal renderer</title>
+  <desc id="description">The terminal renderer comparison took 116 microseconds with lipan-diff and 189 to 1,280 microseconds with the four other engines shown.</desc>
+  <rect x="0" y="0" width="640" height="253" rx="12" fill="#f1f5fa"/>
+  <text x="22" y="31" fill="#15243b" font-size="18" font-weight="700" text-anchor="start">Comparing two revisions of the terminal renderer</text>
+  <text x="22" y="54" fill="#40526c" font-size="15" font-weight="400" text-anchor="start">Microseconds per comparison, lower is faster</text>
+  <text x="22" y="82" fill="#15243b" font-size="16" font-weight="500" text-anchor="start">lipan-diff</text>
+  <rect x="236" y="69" width="26.26" height="15" rx="1" fill="#087966"/>
+  <text x="617" y="82" fill="#15243b" font-size="16" font-weight="700" text-anchor="end">115.89</text>
+  <text x="22" y="117" fill="#15243b" font-size="16" font-weight="500" text-anchor="start">imara Histogram</text>
+  <rect x="236" y="104" width="42.84" height="15" rx="1" fill="#577298"/>
+  <text x="617" y="117" fill="#15243b" font-size="16" font-weight="700" text-anchor="end">189.03</text>
+  <text x="22" y="152" fill="#15243b" font-size="16" font-weight="500" text-anchor="start">imara Myers</text>
+  <rect x="236" y="139" width="43.1" height="15" rx="1" fill="#577298"/>
+  <text x="617" y="152" fill="#15243b" font-size="16" font-weight="700" text-anchor="end">190.20</text>
+  <text x="22" y="187" fill="#15243b" font-size="16" font-weight="500" text-anchor="start">Git Myers</text>
+  <rect x="236" y="174" width="53.7" height="15" rx="1" fill="#577298"/>
+  <text x="617" y="187" fill="#15243b" font-size="16" font-weight="700" text-anchor="end">236.94</text>
+  <text x="22" y="222" fill="#15243b" font-size="16" font-weight="500" text-anchor="start">similar</text>
+  <rect x="236" y="209" width="290" height="15" rx="1" fill="#577298"/>
+  <text x="617" y="222" fill="#15243b" font-size="16" font-weight="700" text-anchor="end">1,279.66</text>
+  <rect x="235" y="62" width="1" height="167" rx="0" fill="#94a3b8"/>
+</svg>
