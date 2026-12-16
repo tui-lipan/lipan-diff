@@ -22,6 +22,7 @@ decision, evidence and conditions for trying an idea again. Use the
 | Line shifts and viewport queries | Store relative line counts for long histories and preserve eager full reads | [Read frequency, timing and memory](2026-12-16-relative-edits.md) |
 | Recorded sessions and memory retention | Release oversized local buffers after large deletions | [Latency, retention, soak and fuzz tests](2026-12-16-hardening.md) |
 | Native editor checks | Verified packaged builds, replay and memory retention on macOS and Windows | [Native results and a repeated Svelte slowdown](2026-12-16-native.md) |
+| Multi-cursor transactions | Validate all ranges up front and align nearby patches together | [Timing, allocations and sparse cases](2026-12-16-batch.md) |
 
 ## Open questions
 

@@ -1,0 +1,17 @@
+trace,mode,group,count,allocations,reallocations,requested_bytes
+sveltecomponent,local,all,13752,36147,3963,14092556
+sveltecomponent,local,multi,435,6401,1293,1582301
+sveltecomponent,local,5065,1,372,71,46155
+sveltecomponent,local,11743,1,322,50,109721
+sveltecomponent,batch-local,all,13752,34123,3423,11419605
+sveltecomponent,batch-local,multi,435,2564,631,639483
+sveltecomponent,batch-local,5065,1,17,9,10288
+sveltecomponent,batch-local,11743,1,16,6,7500
+rustcode,local,all,27736,47945,6249,23158903
+rustcode,local,multi,869,9023,1731,2830313
+rustcode,batch-local,all,27736,44744,6714,21283756
+rustcode,batch-local,multi,869,5483,1867,1613401
+json-crdt-patch,local,all,13980,22247,5092,62597172
+json-crdt-patch,local,multi,7,54,15,26327
+json-crdt-patch,batch-local,all,13980,22222,5085,62584869
+json-crdt-patch,batch-local,multi,7,29,8,14024
