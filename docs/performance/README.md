@@ -21,6 +21,7 @@ decision, evidence and conditions for trying an idea again. Use the
 | Thousands of scattered changes | Keep relative line and byte counts in a balanced piece tree | [Rewrites, newline shifts, saves and live memory](2026-12-16-piece-tree.md) |
 | Line shifts and viewport queries | Store relative line counts for long histories and preserve eager full reads | [Read frequency, timing and memory](2026-12-16-relative-edits.md) |
 | Recorded sessions and memory retention | Release oversized local buffers after large deletions | [Latency, retention, soak and fuzz tests](2026-12-16-hardening.md) |
+| Native editor checks | Verified packaged builds, replay and memory retention on macOS and Windows | [Native results and a repeated Svelte slowdown](2026-12-16-native.md) |
 
 ## Open questions
 

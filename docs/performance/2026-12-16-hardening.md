@@ -9,6 +9,9 @@ Both cases grew with the number of pastes, even if the visible text
 barely changed. Dropping the document freed the allocations in both
 builds.
 
+The [native follow-up](2026-12-16-native.md) repeated the replay and
+memory checks on Apple silicon and Windows x64.
+
 ## Sustained memory use
 
 Live allocator bytes at the last checkpoint. The prebuilt input, oracle
