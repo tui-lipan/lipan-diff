@@ -81,14 +81,38 @@ assert_eq!(doc.new_line(1), Some("yellow\n"));
 assert!(refresh.new.contains(&1));
 ```
 
-Pass an existing `Arc<str>` for each snapshot to share input storage.
-`update` returns the old and new **working copy** intervals to refresh,
-including local context. `edits()` always compares the **baseline** to the
-current text. The index maintains line offsets and re-aligns affected
-change blocks. Comparing snapshots and shifting offsets can still take
-linear time. Distant alignments remain stable across edits, so a sequence
-of edits can align repeated text differently from a fresh comparison.
-Call `rebuild` to discard those historical choices.
+Pass an existing `Arc<str>` for each complete snapshot to share input
+storage. If the editor already has the changed byte range, apply it
+directly to avoid comparing or copying the rest of the text.
+
+```rust
+use lipan_diff::{Document, InvalidRange};
+use std::sync::Arc;
+
+let base: Arc<str> = "red\ngreen\nblue\n".into();
+let mut doc = Document::new(base.clone(), base);
+let dirty = doc.replace_range(4..9, "café")?;
+assert_eq!(doc.new_line(1), Some("café\n"));
+assert!(dirty.new.contains(&1));
+let end = doc.current_byte_len();
+doc.replace_range(end..end, "violet\n")?;
+# Ok::<(), InvalidRange>(())
+```
+
+`replace_range` takes half-open UTF-8 byte offsets in the current text.
+Reversed ranges, out-of-bounds offsets and split scalars return
+`InvalidRange` without modifying the document. Both update methods
+return **line intervals** in the old and new working copies, including
+local context. `edits()` always compares the baseline to the current text.
+
+Range edits share unchanged pieces and their line indices. Read visible
+rows with `new_line`. The first `current()` after an edit may join and
+cache the entire string. Switching back to a complete snapshot with
+`update` can also rebuild the line index. Range edits can shift later
+pieces and cached edits. Large touched change blocks can require
+substantial realignment. Distant alignments remain stable, so repeated
+text may align differently from a fresh comparison. Call `rebuild` to
+discard those historical choices.
 
 ## Highlight changes within lines
 

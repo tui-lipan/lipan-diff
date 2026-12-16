@@ -125,7 +125,14 @@ pub fn compare_lines<'a>(old: &'a str, new: &'a str, mut emit: impl FnMut(Change
 // UTF-8 scalar or at the boundary between lone CR and CRLF.
 pub(crate) fn edges(a: &[u8], b: &[u8]) -> (usize, usize) {
     let limit = a.len().min(b.len());
-    let mut front = common_bytes(a, b);
+    // Comparing large blocks helps long equal edges. Keep this out of
+    // common_bytes, which also runs between nearby substitutions.
+    const BLOCK: usize = 32 * 1024;
+    let mut front = 0;
+    while front + BLOCK <= limit && a[front..front + BLOCK] == b[front..front + BLOCK] {
+        front += BLOCK;
+    }
+    front += common_bytes(&a[front..], &b[front..]);
     if front == a.len() && front == b.len() {
         return (front, 0);
     }
@@ -136,6 +143,11 @@ pub(crate) fn edges(a: &[u8], b: &[u8]) -> (usize, usize) {
         front -= 1;
     }
     let mut tail = 0;
+    while tail + BLOCK <= limit - front
+        && a[a.len() - tail - BLOCK..a.len() - tail] == b[b.len() - tail - BLOCK..b.len() - tail]
+    {
+        tail += BLOCK;
+    }
     while tail + 64 <= limit - front
         && a[a.len() - tail - 64..a.len() - tail] == b[b.len() - tail - 64..b.len() - tail]
     {

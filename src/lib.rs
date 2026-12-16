@@ -53,4 +53,4 @@ pub use inline::{Granularity, TokenError, inline, inline_tokens};
 pub use patch::{InvalidLabel, Unified};
 
 mod document;
-pub use document::Document;
+pub use document::{Document, InvalidRange};

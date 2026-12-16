@@ -38,6 +38,12 @@ fn update_reuses_distant_regions_and_shifts_offsets() {
 
 #[test]
 fn arbitrary_edits_preserve_text_offsets_and_complete_line_boundaries() {
+    for use_ranges in [false, true] {
+        editing_session(use_ranges);
+    }
+}
+
+fn editing_session(use_ranges: bool) {
     let mut seed = 1209u64;
     let mut pick = |limit: usize| {
         seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
@@ -62,11 +68,16 @@ fn arbitrary_edits_preserve_text_offsets_and_complete_line_boundaries() {
         } else {
             (x + pick(4)).min(boundaries.len() - 1)
         };
-        text.replace_range(
-            boundaries[x]..boundaries[y],
-            fragments[pick(fragments.len())],
-        );
-        let dirty = doc.update(text.clone());
+        let range = boundaries[x]..boundaries[y];
+        let replacement = fragments[pick(fragments.len())];
+        text.replace_range(range.clone(), replacement);
+        let dirty = if use_ranges && iteration % 97 != 96 {
+            doc.replace_range(range, replacement).unwrap()
+        } else {
+            doc.update(text.clone())
+        };
+        assert_eq!(doc.current_byte_len(), text.len());
+        assert_eq!(doc.current(), text);
         let mut prior = lines(&before);
         prior.splice(dirty.old, lines(&text)[dirty.new].iter().copied());
         assert_eq!(prior, lines(&text));
@@ -87,5 +98,126 @@ fn arbitrary_edits_preserve_text_offsets_and_complete_line_boundaries() {
             doc.rebuild();
             check(&doc);
         }
+    }
+}
+
+#[test]
+fn rejected_byte_ranges_leave_cached_and_shared_text_untouched() {
+    let mut doc = Document::new("x\n🎨y\nz", "x\n🎨y\nz");
+    for pass in 0..2 {
+        let saved = doc.clone();
+        let before = doc.current().to_owned();
+        let edits = doc.edits().to_vec();
+        let end = before.len();
+        for range in [3..4, 2..5, end..end - 1, end..usize::MAX] {
+            assert_eq!(
+                doc.replace_range(range, "oops"),
+                Err(lipan_diff::InvalidRange)
+            );
+            assert_eq!(doc.current(), before);
+            assert_eq!(doc.edits(), edits);
+        }
+        assert_eq!(
+            doc.replace_range(2..6, "🎨").unwrap(),
+            lipan_diff::Edit::default()
+        );
+        doc.replace_range(6..7, if pass == 0 { "z" } else { "q" })
+            .unwrap();
+        assert_eq!(saved.current(), before);
+        check(&saved);
+        check(&doc);
+    }
+}
+
+#[test]
+fn range_edits_share_the_baseline_and_rejoin_on_undo() {
+    use std::sync::Arc;
+    let base: Arc<str> = (0..20000)
+        .map(|i| format!("item {i}\r\n"))
+        .collect::<String>()
+        .into();
+    let mut doc = Document::new(base.clone(), base.clone());
+    let original = doc.index_bytes();
+    assert_eq!(original, 20001 * size_of::<usize>());
+    let at = base.find("item 10000").unwrap() + 5;
+    let dirty = doc.replace_range(at..at + 5, "test").unwrap();
+    assert_eq!(dirty.old, 9998..10003);
+    assert_eq!(dirty.new, dirty.old);
+    for i in 0..1000 {
+        doc.replace_range(at..at + 1, if i % 2 == 0 { "a" } else { "t" })
+            .unwrap();
+    }
+    assert_eq!(doc.new_line(10000), Some("item test\r\n"));
+    assert!(doc.index_bytes() < original + 1024);
+    let mut branch = doc.clone();
+    branch.replace_range(at..at + 4, "10000").unwrap();
+    assert_eq!(branch.current(), base.as_ref());
+    assert!(branch.edits().is_empty());
+    assert_ne!(doc.current(), base.as_ref());
+    check(&doc);
+    check(&branch);
+}
+
+#[test]
+fn range_edits_join_and_split_crlf_across_piece_boundaries() {
+    let mut doc = Document::new("a\rb\nc", "a\rb\nc");
+    for (range, replacement, expected) in [
+        (2..3, "", "a\r\nc"),
+        (2..2, "β", "a\rβ\nc"),
+        (5..6, "", "a\rβ\n"),
+        (5..5, "🎲", "a\rβ\n🎲"),
+        (0..9, "", ""),
+        (0..0, "a\rb\nc", "a\rb\nc"),
+    ] {
+        doc.replace_range(range, replacement).unwrap();
+        assert_eq!(doc.current(), expected);
+        check(&doc);
+    }
+    assert!(doc.edits().is_empty());
+}
+
+#[test]
+fn distant_ranges_survive_snapshot_switch_and_rebuild() {
+    use std::sync::Arc;
+    let base: Arc<str> = (0..4096)
+        .map(|i| format!("let item_{i:04};\n"))
+        .collect::<String>()
+        .into();
+    let mut text = base.to_string();
+    let mut doc = Document::new(base.clone(), base.clone());
+    for i in (0..4096).step_by(8).rev() {
+        let start = 14 * i + 4;
+        doc.replace_range(start..start + 4, "value").unwrap();
+        text.replace_range(start..start + 4, "value");
+    }
+    assert_eq!(doc.edits().len(), 512);
+    assert_eq!(doc.current(), text);
+    check(&doc);
+    doc.rebuild();
+    check(&doc);
+    let cloned = doc.clone();
+    text.replace_range(0..15, "é\r\n");
+    doc.update(text.clone());
+    assert_eq!(doc.current(), text);
+    check(&doc);
+    doc.replace_range(0..text.len(), &base).unwrap();
+    assert!(doc.edits().is_empty());
+    assert_eq!(doc.current(), base.as_ref());
+    check(&cloned);
+}
+
+#[test]
+fn snapshot_blocks_round_back_to_scalar_and_crlf_boundaries() {
+    for n in [32767, 32768, 32769, 65536] {
+        let run = "a".repeat(n);
+        let before = format!("{run}🎲\r\n{run}");
+        let after = format!("{run}🎨\rX\n{run}");
+        let mut doc = Document::new(before.clone(), before.clone());
+        doc.update(after.clone());
+        assert_eq!(doc.current(), after);
+        check(&doc);
+        doc.update(before);
+        assert!(doc.edits().is_empty());
+        check(&doc);
     }
 }
