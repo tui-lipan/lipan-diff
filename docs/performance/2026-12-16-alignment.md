@@ -61,6 +61,9 @@ meet the budget. The sequence tests include deliberately colliding hashes.
 
 ## Fallback experiments
 
+The later [shared index experiment](2026-12-16-shared-index.md) tested
+pruning with a single occurrence table and retained the full fallback.
+
 **Both variants stayed out of the library.** After the [engine comparison](2026-12-16-engines.md),
 we tested two changes independently in a disposable checkout of
 `e4d0226`. Use the same input pairs and CPU as that comparison. Compile

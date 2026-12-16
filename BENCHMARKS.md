@@ -57,6 +57,22 @@ median of the eight `median_us` values. Keep the CSV if useful, then
 remove the disposable build directory. Use the same compiler and machine
 for both sides of any new comparison.
 
+For the [shared index study](docs/performance/2026-12-16-shared-index.md)
+also fetch the older Git tag and keep the build directory until the
+extended run finishes. The framework checkout needs v0.55.0 in addition
+to the original revisions.
+
+```bash
+git -C "$work/git" fetch --depth 1 origin tag v2.55.0
+taskset -c 11 python3 benchmarks/compare.py \
+  benchmarks/target/release/diff-comparison "$work/xdiff" "$FRAMEWORK" \
+  --git-history "$work/git" > "$work/extended.csv"
+```
+
+This adds five files each of C, shell, AsciiDoc and Rust. The
+[study](docs/performance/2026-12-16-shared-index.md#reproduction)
+records the selection method, paired baseline and peak heap procedure.
+
 ## Paired Linux measurements
 
 On 16 December 2026 we compared 0.1.0, the optimized implementation and

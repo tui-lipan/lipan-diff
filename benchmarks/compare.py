@@ -15,7 +15,7 @@ ENGINES = (
 )
 
 
-def inputs(directory, rust, framework):
+def inputs(directory, rust, framework, git_history=None):
     subprocess.run([rust, "--export", directory], check=True)
     for name in ("image", "terminal"):
         revisions = [
@@ -26,6 +26,37 @@ def inputs(directory, rust, framework):
     for path in ("dnd/base64", "widgets/file_tree/provided_path", "widgets/diff_view/render"):
         extract(directory, framework, Path(path).name,
                 [(rev, f"src/{path}.rs") for rev in ("03420e73", "d31c0e87")])
+    if git_history:
+        # Freeze the selection so Git configuration and future edits to
+        # the fixtures cannot silently change the samples.
+        git_pair = ("e9019fcafe0040228b8631c30f97ae1adb61bcdc",
+                    "03b41523c576f26ad34085378717a0c1b287470f")
+        framework_pair = ("9252b020ff89a2f32479a03f364a358e51abb9fd",
+                          "d31c0e871eda2c567fd640a6ff286bd92d89ad6d")
+        for path in (
+            "object-file.c",
+            "packfile.c",
+            "odb/source-files.c",
+            "setup.c",
+            "builtin/fast-import.c",
+            "t/t7900-maintenance.sh",
+            "t/t3200-branch.sh",
+            "t/t4014-format-patch.sh",
+            "t/t6600-test-reach.sh",
+            "t/t6030-bisect-porcelain.sh",
+            "Documentation/git-format-patch.adoc",
+            "Documentation/git-send-email.adoc",
+            "Documentation/config/promisor.adoc",
+            "Documentation/MyFirstContribution.adoc",
+            "Documentation/git-interpret-trailers.adoc",
+            "src/app/runner/input_coordinator.rs",
+            "src/widgets/terminal/screen.rs",
+            "src/widgets/terminal/screen/replay.rs",
+            "src/input/mod.rs",
+            "src/app/runner/render_service/terminal_damage_tests.rs",
+        ):
+            repo, pair = (framework, framework_pair) if path.endswith(".rs") else (git_history, git_pair)
+            extract(directory, repo, Path(path).name, [(rev, path) for rev in pair])
     return sorted(directory.glob("*.old"))
 
 
@@ -54,11 +85,13 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("xdiff", type=Path)
     parser.add_argument("framework", type=Path)
+    parser.add_argument("--git-history", type=Path,
+                        help="include 20 more revisions using a Git checkout with v2.55.0 and v2.56.1")
     args = parser.parse_args()
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(["case", "round", "position", "engine", "median_us", "changed_lines"])
     with tempfile.TemporaryDirectory() as tmp:
-        cases = inputs(Path(tmp).resolve() / "cases", args.rust, args.framework)
+        cases = inputs(Path(tmp).resolve() / "cases", args.rust, args.framework, args.git_history)
         for old in cases:
             new = old.with_suffix(".new")
             expected = {e: git_changes(e, old, new) for e in ENGINES if e.startswith("git-")}

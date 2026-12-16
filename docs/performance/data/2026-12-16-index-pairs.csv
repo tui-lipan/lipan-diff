@@ -1,0 +1,281 @@
+case,round,before_us,after_us,before_changes,after_changes
+128 replacements,0,26.56,26.61,256,256
+128 replacements,1,26.51,26.50,256,256
+128 replacements,2,26.53,26.67,256,256
+128 replacements,3,25.58,25.74,256,256
+128 replacements,4,25.41,26.55,256,256
+128 replacements,5,26.55,25.39,256,256
+128 replacements,6,26.52,26.87,256,256
+128 replacements,7,26.60,26.59,256,256
+129 replacements,0,26.40,26.40,258,258
+129 replacements,1,27.05,26.39,258,258
+129 replacements,2,27.48,27.45,258,258
+129 replacements,3,27.47,26.98,258,258
+129 replacements,4,27.56,27.39,258,258
+129 replacements,5,27.50,27.37,258,258
+129 replacements,6,27.52,27.43,258,258
+129 replacements,7,27.50,27.50,258,258
+200 separated edits,0,104.55,104.71,400,400
+200 separated edits,1,104.80,104.23,400,400
+200 separated edits,2,104.80,104.28,400,400
+200 separated edits,3,104.56,104.20,400,400
+200 separated edits,4,104.61,104.37,400,400
+200 separated edits,5,104.39,104.44,400,400
+200 separated edits,6,104.58,104.34,400,400
+200 separated edits,7,103.32,104.30,400,400
+256 insertions and 256 deletions,0,408.11,183.65,512,512
+256 insertions and 256 deletions,1,393.22,181.10,512,512
+256 insertions and 256 deletions,2,413.68,159.20,512,512
+256 insertions and 256 deletions,3,384.49,162.60,512,512
+256 insertions and 256 deletions,4,385.46,182.58,512,512
+256 insertions and 256 deletions,5,380.86,160.38,512,512
+256 insertions and 256 deletions,6,392.31,185.94,512,512
+256 insertions and 256 deletions,7,418.75,166.06,512,512
+512 replacements,0,40.78,40.28,1024,1024
+512 replacements,1,40.90,40.34,1024,1024
+512 replacements,2,41.00,40.92,1024,1024
+512 replacements,3,40.87,40.87,1024,1024
+512 replacements,4,41.10,40.81,1024,1024
+512 replacements,5,41.06,40.93,1024,1024
+512 replacements,6,41.06,40.86,1024,1024
+512 replacements,7,41.04,40.81,1024,1024
+MyFirstContribution.adoc,0,64.20,28.75,139,139
+MyFirstContribution.adoc,1,64.61,28.17,139,139
+MyFirstContribution.adoc,2,64.22,33.78,139,139
+MyFirstContribution.adoc,3,63.55,32.44,139,139
+MyFirstContribution.adoc,4,64.23,28.67,139,139
+MyFirstContribution.adoc,5,66.65,28.71,139,139
+MyFirstContribution.adoc,6,68.98,31.90,139,139
+MyFirstContribution.adoc,7,63.84,28.64,139,139
+all changed,0,42.90,38.34,8192,8192
+all changed,1,48.76,37.05,8192,8192
+all changed,2,42.93,38.31,8192,8192
+all changed,3,42.96,38.23,8192,8192
+all changed,4,42.94,38.66,8192,8192
+all changed,5,42.93,38.35,8192,8192
+all changed,6,42.89,38.37,8192,8192
+all changed,7,42.91,38.33,8192,8192
+base64,0,36.52,6.41,134,134
+base64,1,34.75,6.38,134,134
+base64,2,35.86,6.35,134,134
+base64,3,35.43,6.28,134,134
+base64,4,35.97,6.37,134,134
+base64,5,34.78,6.28,134,134
+base64,6,35.73,6.38,134,134
+base64,7,35.30,7.33,134,134
+fast-import.c,0,795.44,351.48,661,661
+fast-import.c,1,765.93,342.08,661,661
+fast-import.c,2,766.05,342.00,661,661
+fast-import.c,3,788.66,366.31,661,661
+fast-import.c,4,772.47,339.67,661,661
+fast-import.c,5,774.93,342.58,661,661
+fast-import.c,6,778.81,340.60,661,661
+fast-import.c,7,774.17,339.93,661,661
+git-format-patch.adoc,0,198.51,36.53,289,289
+git-format-patch.adoc,1,189.38,31.11,289,289
+git-format-patch.adoc,2,187.54,36.55,289,289
+git-format-patch.adoc,3,192.01,35.06,289,289
+git-format-patch.adoc,4,190.46,35.14,289,289
+git-format-patch.adoc,5,188.87,36.43,289,289
+git-format-patch.adoc,6,188.13,31.65,289,289
+git-format-patch.adoc,7,189.17,36.72,289,289
+git-interpret-trailers.adoc,0,25.87,15.32,95,95
+git-interpret-trailers.adoc,1,25.93,17.74,95,95
+git-interpret-trailers.adoc,2,27.61,17.17,95,95
+git-interpret-trailers.adoc,3,25.53,17.20,95,95
+git-interpret-trailers.adoc,4,25.68,17.90,95,95
+git-interpret-trailers.adoc,5,25.63,15.56,95,95
+git-interpret-trailers.adoc,6,25.53,15.32,95,95
+git-interpret-trailers.adoc,7,25.80,15.61,95,95
+git-send-email.adoc,0,90.04,26.16,162,162
+git-send-email.adoc,1,89.33,25.39,162,162
+git-send-email.adoc,2,89.07,25.60,162,162
+git-send-email.adoc,3,95.36,25.55,162,162
+git-send-email.adoc,4,90.34,30.72,162,162
+git-send-email.adoc,5,95.58,29.70,162,162
+git-send-email.adoc,6,90.39,25.54,162,162
+git-send-email.adoc,7,90.25,26.68,162,162
+image,0,1441.04,535.71,1372,1372
+image,1,1453.84,587.16,1372,1372
+image,2,1517.43,590.33,1372,1372
+image,3,1464.92,540.66,1372,1372
+image,4,1455.86,550.47,1372,1372
+image,5,1503.03,538.75,1372,1372
+image,6,1456.01,538.68,1372,1372
+image,7,1458.46,569.35,1372,1372
+input_coordinator.rs,0,743.16,181.14,1814,1814
+input_coordinator.rs,1,753.50,197.81,1814,1814
+input_coordinator.rs,2,766.50,181.74,1814,1814
+input_coordinator.rs,3,763.10,180.61,1814,1814
+input_coordinator.rs,4,749.62,178.02,1814,1814
+input_coordinator.rs,5,753.52,181.83,1814,1814
+input_coordinator.rs,6,746.19,183.46,1814,1814
+input_coordinator.rs,7,766.04,178.67,1814,1814
+insert validation in 512 handlers,0,67.21,66.31,512,512
+insert validation in 512 handlers,1,67.46,66.90,512,512
+insert validation in 512 handlers,2,66.94,66.86,512,512
+insert validation in 512 handlers,3,66.64,66.39,512,512
+insert validation in 512 handlers,4,67.11,66.17,512,512
+insert validation in 512 handlers,5,66.99,66.51,512,512
+insert validation in 512 handlers,6,68.05,71.68,512,512
+insert validation in 512 handlers,7,68.23,66.44,512,512
+mod.rs,0,254.82,58.48,1006,1006
+mod.rs,1,257.49,58.10,1006,1006
+mod.rs,2,258.03,68.91,1006,1006
+mod.rs,3,261.17,61.97,1006,1006
+mod.rs,4,266.33,57.14,1006,1006
+mod.rs,5,266.03,66.86,1006,1006
+mod.rs,6,254.76,56.03,1006,1006
+mod.rs,7,259.30,56.53,1006,1006
+move first 256 lines to end,0,592.81,103.81,512,512
+move first 256 lines to end,1,570.27,104.93,512,512
+move first 256 lines to end,2,593.19,104.02,512,512
+move first 256 lines to end,3,576.12,103.36,512,512
+move first 256 lines to end,4,570.54,105.25,512,512
+move first 256 lines to end,5,577.29,102.11,512,512
+move first 256 lines to end,6,594.69,106.33,512,512
+move first 256 lines to end,7,608.62,122.59,512,512
+object-file.c,0,347.63,86.08,873,873
+object-file.c,1,356.37,82.25,873,873
+object-file.c,2,347.72,83.20,873,873
+object-file.c,3,345.33,91.77,873,873
+object-file.c,4,345.27,93.38,873,873
+object-file.c,5,345.88,84.09,873,873
+object-file.c,6,348.31,82.97,873,873
+object-file.c,7,348.11,84.75,873,873
+packfile.c,0,480.34,167.03,873,873
+packfile.c,1,494.94,179.71,873,873
+packfile.c,2,474.23,166.28,873,873
+packfile.c,3,488.20,167.32,873,873
+packfile.c,4,486.02,166.74,873,873
+packfile.c,5,486.04,163.62,873,873
+packfile.c,6,498.14,165.47,873,873
+packfile.c,7,486.70,169.03,873,873
+promisor.adoc,0,22.90,3.89,148,148
+promisor.adoc,1,23.61,3.36,148,148
+promisor.adoc,2,22.88,4.07,148,148
+promisor.adoc,3,22.86,3.55,148,148
+promisor.adoc,4,25.07,3.38,148,148
+promisor.adoc,5,24.10,3.35,148,148
+promisor.adoc,6,23.69,3.89,148,148
+promisor.adoc,7,24.00,3.34,148,148
+provided_path,0,107.49,10.09,355,355
+provided_path,1,112.71,11.42,355,355
+provided_path,2,108.76,9.91,355,355
+provided_path,3,107.81,9.80,355,355
+provided_path,4,109.44,9.99,355,355
+provided_path,5,108.48,9.92,355,355
+provided_path,6,111.29,9.93,355,355
+provided_path,7,109.31,11.48,355,355
+render,0,14.78,13.63,44,44
+render,1,14.72,13.39,44,44
+render,2,14.73,13.47,44,44
+render,3,14.86,13.92,44,44
+render,4,14.70,13.55,44,44
+render,5,14.65,13.37,44,44
+render,6,14.92,13.68,44,44
+render,7,14.76,13.57,44,44
+replay.rs,0,235.12,28.48,1457,1401
+replay.rs,1,244.63,27.51,1457,1401
+replay.rs,2,235.29,28.30,1457,1401
+replay.rs,3,245.08,32.49,1457,1401
+replay.rs,4,235.36,31.34,1457,1401
+replay.rs,5,243.06,27.32,1457,1401
+replay.rs,6,236.74,33.16,1457,1401
+replay.rs,7,237.66,36.59,1457,1401
+screen.rs,0,1771.76,762.55,1646,1646
+screen.rs,1,1762.26,780.22,1646,1646
+screen.rs,2,1839.33,777.89,1646,1646
+screen.rs,3,1772.63,764.86,1646,1646
+screen.rs,4,1745.36,770.10,1646,1646
+screen.rs,5,1810.60,770.53,1646,1646
+screen.rs,6,1836.90,829.98,1646,1646
+screen.rs,7,1876.42,796.22,1646,1646
+setup.c,0,669.44,195.56,682,682
+setup.c,1,641.40,200.42,682,682
+setup.c,2,661.82,198.11,682,682
+setup.c,3,641.36,209.42,682,682
+setup.c,4,638.28,199.61,682,682
+setup.c,5,654.16,197.38,682,682
+setup.c,6,637.85,214.51,682,682
+setup.c,7,645.56,197.73,682,682
+single edit,0,79.06,78.61,2,2
+single edit,1,78.00,79.01,2,2
+single edit,2,78.14,78.95,2,2
+single edit,3,79.00,79.00,2,2
+single edit,4,79.03,78.68,2,2
+single edit,5,78.95,78.96,2,2
+single edit,6,79.04,78.72,2,2
+single edit,7,78.99,78.86,2,2
+source-files.c,0,71.21,23.31,749,749
+source-files.c,1,72.71,21.12,749,749
+source-files.c,2,71.25,21.16,749,749
+source-files.c,3,70.21,23.27,749,749
+source-files.c,4,68.90,20.68,749,749
+source-files.c,5,69.59,23.29,749,749
+source-files.c,6,70.18,23.36,749,749
+source-files.c,7,71.47,22.55,749,749
+t3200-branch.sh,0,298.04,107.71,479,479
+t3200-branch.sh,1,308.19,116.47,479,479
+t3200-branch.sh,2,292.76,106.40,479,479
+t3200-branch.sh,3,313.18,106.23,479,479
+t3200-branch.sh,4,297.43,107.78,479,479
+t3200-branch.sh,5,300.32,106.89,479,479
+t3200-branch.sh,6,298.38,108.41,479,479
+t3200-branch.sh,7,301.23,108.14,479,479
+t4014-format-patch.sh,0,534.90,131.69,344,344
+t4014-format-patch.sh,1,521.20,141.76,344,344
+t4014-format-patch.sh,2,526.61,126.57,344,344
+t4014-format-patch.sh,3,534.82,125.95,344,344
+t4014-format-patch.sh,4,523.70,132.45,344,344
+t4014-format-patch.sh,5,538.51,125.92,344,344
+t4014-format-patch.sh,6,555.84,127.15,344,344
+t4014-format-patch.sh,7,542.63,142.63,344,344
+t6030-bisect-porcelain.sh,0,272.79,45.10,271,271
+t6030-bisect-porcelain.sh,1,271.25,46.06,271,271
+t6030-bisect-porcelain.sh,2,285.68,44.69,271,271
+t6030-bisect-porcelain.sh,3,283.56,46.39,271,271
+t6030-bisect-porcelain.sh,4,270.16,45.63,271,271
+t6030-bisect-porcelain.sh,5,282.13,44.79,271,271
+t6030-bisect-porcelain.sh,6,278.05,45.81,271,271
+t6030-bisect-porcelain.sh,7,273.53,46.79,271,271
+t6600-test-reach.sh,0,118.54,38.52,286,286
+t6600-test-reach.sh,1,118.96,42.40,286,286
+t6600-test-reach.sh,2,120.00,42.80,286,286
+t6600-test-reach.sh,3,118.34,38.80,286,286
+t6600-test-reach.sh,4,119.54,38.48,286,286
+t6600-test-reach.sh,5,116.61,38.75,286,286
+t6600-test-reach.sh,6,119.35,38.41,286,286
+t6600-test-reach.sh,7,117.66,39.00,286,286
+t7900-maintenance.sh,0,340.22,85.72,563,563
+t7900-maintenance.sh,1,336.44,76.65,563,563
+t7900-maintenance.sh,2,343.49,85.87,563,563
+t7900-maintenance.sh,3,344.24,83.74,563,563
+t7900-maintenance.sh,4,343.49,84.67,563,563
+t7900-maintenance.sh,5,338.83,87.12,563,563
+t7900-maintenance.sh,6,342.03,76.27,563,563
+t7900-maintenance.sh,7,345.14,75.34,563,563
+terminal,0,469.03,134.67,662,662
+terminal,1,483.61,120.05,662,662
+terminal,2,464.36,127.30,662,662
+terminal,3,466.45,124.16,662,662
+terminal,4,479.02,124.38,662,662
+terminal,5,466.73,128.20,662,662
+terminal,6,467.26,124.36,662,662
+terminal,7,462.56,120.21,662,662
+terminal_damage_tests.rs,0,937.65,336.16,807,807
+terminal_damage_tests.rs,1,914.50,331.83,807,807
+terminal_damage_tests.rs,2,928.35,341.26,807,807
+terminal_damage_tests.rs,3,944.47,336.83,807,807
+terminal_damage_tests.rs,4,903.28,334.22,807,807
+terminal_damage_tests.rs,5,901.48,331.96,807,807
+terminal_damage_tests.rs,6,925.81,362.09,807,807
+terminal_damage_tests.rs,7,913.14,335.12,807,807
+variable-width replacements,0,27.65,34.24,358,358
+variable-width replacements,1,27.50,27.68,358,358
+variable-width replacements,2,27.64,27.24,358,358
+variable-width replacements,3,27.54,27.73,358,358
+variable-width replacements,4,27.61,27.62,358,358
+variable-width replacements,5,27.66,27.69,358,358
+variable-width replacements,6,27.65,27.74,358,358
+variable-width replacements,7,27.64,31.80,358,358

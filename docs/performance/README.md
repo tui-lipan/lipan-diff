@@ -12,24 +12,25 @@ decision, evidence and conditions for trying an idea again. Use the
 | Shrinking the search radius globally | Rejected after an oracle failure | [Radius experiment](2026-12-16-alignment.md#fallback-experiments) |
 | Filtering through two hash sets | Rejected as a default after regressions | [Filtering experiment](2026-12-16-alignment.md#fallback-experiments) |
 | End-to-end effect | Measured separately in OpenCode | [Full frames](2026-12-16-alignment.md#opencode) |
-| Git, imara-diff and similar | Fastest on 9 of 15 inputs, 1 of 5 real file revisions | [Eight-engine comparison](2026-12-16-engines.md) |
+| First comparison with Git, imara-diff and similar | Fastest on 9 of 15 inputs, 1 of 5 real file revisions | [Eight-engine comparison](2026-12-16-engines.md) |
+| Shared index and moved blocks | Adopted four-byte positions and checked rotations | [Pruning and collisions](2026-12-16-shared-index.md#what-changed) |
+| Short, dense remainders | Adopted a bit-parallel LCS trace | [Alignment and memory](2026-12-16-shared-index.md#paired-results) |
+| Extended eight-engine run | Lowest median on 35 of 35 inputs, one practical tie | [Results and limits](2026-12-16-shared-index.md#eight-engines) |
 
 ## Open questions
 
-1. **Can one index handle pruning and sparse matching?** Count unmatched
-   lines while building the existing occurrence table. Test whether a
-   compact index shared with the fallback can beat the two-set prototype.
-   Measure Base64 and provided paths alongside the image renderer, a moved
-   block and unrelated files. Track peak scratch space as well as time.
-2. **Can an inexpensive displacement check detect a moved block?** Test
-   rotations against repeated separators and the shifted duplicate fixture.
-   Reject candidates that lose unchanged interiors. Measure both edit length
-   and latency against imara Histogram on the same inputs.
+1. **Can we close the five remaining edit-count gaps?** Compare a bounded
+   multiword trace with local anchor refinement on the cases where Git
+   minimal found shorter scripts. Track hunk placement and peak heap as
+   well as time. Keep the 128-row boundary test in both orientations.
+2. **Can small comparisons spend less on the index?** Six cases used
+   more peak heap. Try reusing storage across gaps. Include the small
+   AsciiDoc cases and verify that moving a block still takes one index.
 3. **How much does reusing state matter?** Replay the same editing session
    with `Document::update`, fresh comparisons and retained imara interners.
    Account for initial indexing, refresh latency and retained bytes separately.
-4. **Do the rankings survive a broader corpus?** Freeze commit pairs across
-   languages before tuning. Include small files, generated code, repeated
+4. **Do the rankings transfer?** Freeze new revision pairs outside the
+   current Git and tui-lipan corpus before tuning. Include small files, generated code, repeated
    text, CRLF and missing final newlines. Repeat on ARM and Windows.
 
 ## Recording a result
