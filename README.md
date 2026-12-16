@@ -1,204 +1,211 @@
-# lipan-diff
+<h1 align="center">lipan-diff</h1>
 
-Compare text and ordered token sequences in safe Rust. The default library
-has no external dependencies. It requires Rust 1.96 or later.
+<p align="center">
+  Show what changed between two files and keep the diff up to date as you type.
+</p>
 
-```toml
-[dependencies]
-lipan-diff = "0.1"
+<p align="center">
+  <a href="https://crates.io/crates/lipan-diff">crates.io</a>
+  ·
+  <a href="https://docs.rs/lipan-diff">API reference</a>
+  ·
+  <a href="#performance">Performance</a>
+  ·
+  <a href="https://github.com/tui-lipan/lipan-diff/actions/workflows/ci.yml">CI</a>
+  ·
+  <a href="#license">MIT or Apache-2.0</a>
+</p>
+
+A code review needs a patch. An editor needs to know which rows to repaint after a
+keystroke. A word processor might just need the letters that changed. lipan-diff
+handles all three in safe Rust, with no dependencies by default.
+
+## Create unified patches
+
+Run `cargo add lipan-diff` with Rust 1.96 or later. Give `Unified` the old and new
+text, then print it or write it straight to a file.
+
+```rust
+use lipan_diff::Unified;
+
+let before = "host = localhost\nport = 3000\n";
+let after  = "host = localhost\nport = 8080\n";
+let patch = Unified::new(before, after).labels("a/app.conf", "b/app.conf").unwrap();
+print!("{patch}");
 ```
+
+```diff
+--- a/app.conf
++++ b/app.conf
+@@ -1,2 +1,2 @@
+ host = localhost
+-port = 3000
++port = 8080
+```
+
+Use `.context(1)` to show one unchanged line on either side. Patches split at LF,
+preserve CR bytes and mark missing final newlines. Labels appear verbatim, so
+choose trusted paths if someone will apply the patch.
+
+## Performance
+
+**Comparing two files.** On 45 real file revisions, the median speedup over the
+fastest alternative for each file was **1.59×**. Here are four of those comparisons,
+including the closest result. Times are median microseconds per comparison, lower
+is faster.
+
+| File | lipan-diff | imara Histogram | imara Myers | Git Myers | similar |
+|---|---:|---:|---:|---:|---:|
+| Git `git-interpret-trailers.adoc` | **17.64** | 19.53 | 22.50 | 30.43 | 66.02 |
+| tui-lipan terminal renderer | **115.89** | 189.03 | 190.20 | 236.94 | 1,279.66 |
+| Git `fast-import.c` | **298.09** | 444.24 | 403.28 | 373.74 | 1,504.70 |
+| tui-lipan image renderer | **509.52** | 948.75 | 808.69 | 931.06 | 3,389.77 |
+
+The [eight-engine study](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-16-multiword.md#results) measured
+a development build on Linux x86-64. Each engine started from text in memory and
+visited every output line. Git ran through its xdiff library. File I/O, process
+startup and rendering were excluded. These files helped tune the algorithm.
+
+**Editing a file.** A recorded Svelte transaction changed whitespace in 50 places.
+Grouping the changes let the editor realign the affected rows once. The figures
+include a simulated 40-row viewport read.
+
+| Host | 50 separate calls | One batch | Speedup |
+|---|---:|---:|---:|
+| Linux x64 | 274.52 µs | 10.57 µs | **26.0×** |
+| macOS ARM64 | 253.44 µs | 8.75 µs | **29.0×** |
+| Windows x64 | 339.55 µs | 15.60 µs | **21.8×** |
+
+Across the timed portions of three recordings on Linux, batching saved **26%**
+for Svelte, **8%** for Rust and less than 1% for JSON. Widely spaced edits can
+be faster as individual calls. See the [batch study](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-16-batch.md)
+and [benchmark commands](https://github.com/tui-lipan/lipan-diff/blob/main/BENCHMARKS.md) for the inputs, trade-offs and raw results.
+
+## Choose an API
+
+| What you have | What to use | What you get |
+|---|---|---|
+| Two files | `compare_lines` | Borrowed lines marked equal, deleted or inserted |
+| Two slices of tokens | `edits` or `minimal_edits` | Ranges in **token indices** |
+| Two versions of a line | `inline` or `inline_tokens` | Ranges in **UTF-8 bytes** |
+| A saved file and a working copy | `Document` | Changes in **line indices** |
+| A patch to print or save | `Unified` | Unified diff text |
+
+All ranges start at zero and exclude the end. Use `minimal_edits` when you need
+the shortest sequence of insertions and deletions. It can take quadratic time.
+The default algorithm limits work on difficult inputs and can return a longer
+sequence.
 
 ## Compare lines
 
 ```rust
-use lipan_diff::{Change, compare, edits, lines};
+use lipan_diff::{Change, compare_lines, edits, lines};
 
-let old = lines("alpha\nold\nend");
-let new = lines("alpha\nnew\nend");
-let changes = edits(&old, &new);
-assert_eq!(changes[0].old, 1..2);
-assert_eq!(changes[0].new, 1..2);
-
-let mut output = String::new();
-compare(&old, &new, |kind, token| {
-    if kind != Change::Delete {
-        output.push_str(token);
+let before = "red\ngreen\nblue\n";
+let after = "red\nyellow\nblue\n";
+compare_lines(before, after, |change, line| {
+    if change == Change::Insert {
+        assert_eq!(line, "yellow\n");
     }
 });
-assert_eq!(output, "alpha\nnew\nend");
+
+let changes = edits(&lines(before), &lines(after));
+assert_eq!(changes[0].old, 1..2);
+assert_eq!(changes[0].new, 1..2);
 ```
 
-`lines` recognizes LF, CRLF and CR and preserves the original terminators.
-`words` groups adjacent Unicode whitespace and non-whitespace characters.
-`compare` streams the borrowed tokens in order. Within replacements it emits
-all deletions before insertions.
-
-`edits` accepts slices of comparable, hashable elements. Every edit replaces
-`old` in the original sequence with `new` in the updated sequence. Indices
-are zero-based, half-open and refer to the unmodified inputs.
-
-For pure insertions or deletions the solver can verify that the shorter
-sequence is a subsequence and emit edits in linear time. For other local
-changes it follows edit frontiers from both ends.
-Distant changes can use sparse matching on low-frequency tokens. On dense
-repeated input it may choose a longer alignment to limit work. Use
-`minimal_edits` for a shortest insertion and deletion script when quadratic
-time is acceptable. Exact mode can also use sparse matching when every
-matching pair fits the work budget. This can trade extra scratch memory
-for time. Both modes use linear auxiliary space.
-
-For large files, `compare_lines(old, new, callback)` visits the shared
-prefix and suffix directly. The callback receives the same `Change` values
-and line slices as `compare` with pre-split lines.
-
-For isolated replacements, both functions check whether any deleted token
-also occurs among the inserted tokens. If there is no overlap, the equal
-rows already form a longest common subsequence. On LF and CRLF files
-`compare_lines` can verify this while storing only the changed rows and
-the ranges between them.
-
-For larger shifts and mixed edits, both comparison functions can build a
-single index of the changed middle. They check matches by content, skip
-tokens absent from the other side and align the remaining positions.
-Unique matches use a longest increasing subsequence. For repeated tokens,
-the solver can align gaps of up to 128 by 1,024 or 256 by 512 tokens
-exactly in either orientation, using at most 16 KiB for the traceback
-rows. Larger regions can use unique anchors supported by surrounding
-matches. Hunk placement can change, and the complete comparison can
-still be nonminimal. Use `minimal_edits` when a shortest script is required.
+Both `lines` and `compare_lines` preserve LF, CRLF and bare CR endings. If
+you already have tokens, `compare` streams changes over slices. Within a
+replacement, deletions come first.
 
 ## Maintain a working copy
+
+Keep the saved text as a baseline. Each call to `update` returns the old rows to
+remove from your display and the new rows to put in their place. `edits()` always
+compares the working copy with the saved baseline.
 
 ```rust
 use lipan_diff::Document;
 use std::sync::Arc;
 
-let base: Arc<str> = "red\ngreen\nblue\n".into();
-let mut doc = Document::new(base.clone(), base);
-let refresh = doc.update("red\nyellow\nblue\n");
-assert_eq!(doc.edits()[0].old, 1..2);
-assert_eq!(doc.new_line(1), Some("yellow\n"));
-assert!(refresh.new.contains(&1));
-```
-
-Pass an existing `Arc<str>` for each complete snapshot to share input
-storage. If the editor already has the changed byte range, apply it
-directly to avoid comparing or copying the rest of the text.
-
-```rust
-use lipan_diff::{Document, InvalidRange};
-use std::sync::Arc;
-
-let base: Arc<str> = "red\ngreen\nblue\n".into();
-let mut doc = Document::new(base.clone(), base);
-let dirty = doc.replace_range(4..9, "café")?;
-assert_eq!(doc.new_line(1), Some("café\n"));
+let saved: Arc<str> = "red\ngreen\nblue\n".into();
+let mut doc = Document::new(saved.clone(), saved);
+let dirty = doc.update("red\nyellow\nblue\n");
 assert!(dirty.new.contains(&1));
-let visible: Vec<_> = doc.edits_in(0..3).collect();
-assert_eq!(visible[0].new, 1..2);
-let end = doc.current_byte_len();
-doc.replace_range(end..end, "violet\n")?;
-# Ok::<(), InvalidRange>(())
+assert_eq!(doc.new_line(1), Some("yellow\n"));
+assert_eq!(doc.edits()[0].old, 1..2);
 ```
 
-`replace_range` takes half-open UTF-8 byte offsets in the current text.
-Reversed ranges, out-of-bounds offsets and split scalars return
-`InvalidRange` without modifying the document. All update methods
-return **line intervals** in the old and new working copies, including
-local context. `edits()` always compares the baseline to the current text.
+### Apply edits as you type
 
-For multi-cursor edits, pass disjoint ranges in **descending byte order**.
-Every offset refers to the same working copy before the call. A range
-may end where the preceding one starts. Insertions at the same offset
-appear in reverse order, as with successive `replace_range` calls.
+The following range and viewport APIs are new in **0.1.1**. With 0.1.0, use
+`update` and `edits` above. To try the new APIs before release, point your
+Cargo dependency at this checkout with `lipan-diff = { path = "../lipan-diff" }`.
 
 ```rust
-use lipan_diff::{Document, InvalidRange};
+use lipan_diff::Document;
 
 let text = "red\ngreen\nblue\n";
 let mut doc = Document::new(text, text);
-let dirty = doc.replace_ranges(&[(10..14, "sky"), (0..3, "rose")])?;
-assert_eq!(doc.current(), "rose\ngreen\nsky\n");
-assert_eq!(dirty.new, 0..3);
-# Ok::<(), InvalidRange>(())
+let dirty = doc.replace_range(4..9, "café").unwrap();
+assert!(dirty.new.contains(&1));
+assert_eq!(doc.edits_in(0..3).next().unwrap().new, 1..2);
+
+let end = doc.current_byte_len();
+doc.replace_range(end..end, "violet\n").unwrap();
 ```
 
-`replace_ranges` checks the whole batch before writing. Overlapping,
-out-of-order or invalid ranges leave the document untouched. Nearby
-patches can share alignment work, so hunk placement may differ from
-sequential edits. The returned line interval covers all affected rows,
-including unchanged rows between distant edits.
+Pass byte offsets to `replace_range` and line numbers to `edits_in`. The latter
+returns whole changes touching the visible rows. Include the position after
+the last row to catch deletions at the end of the file.
 
-Range edits share unchanged text and line indices. A balanced piece tree
-tracks byte and line counts, so resizing a row leaves later pieces in
-place. Read visible rows with `new_line`. The first `current()` after an
-edit may join and cache the entire string. Switching back to a complete
-snapshot with `update` can also rebuild the line index. After large
-deletions the document can copy small surviving pieces into smaller
-buffers and release spare capacity in an edited row. Existing clones
-keep their original snapshots.
+For multiple cursors, pass disjoint ranges in **descending byte order**. All
+offsets refer to the same working copy before the call.
 
-For a viewport, use `edits_in(start..end)` to stream whole edits touching
-those working rows. A deletion belongs to the position where its rows
-were removed. Include `line_count..line_count + 1` to see a deletion
-at the end. Empty ranges yield no edits.
+```rust
+use lipan_diff::Document;
 
-When many later edits would shift, the document can track relative line
-counts. The first `edits()` after a change may then build and cache the
-full slice. Frequent full reads favor updating that slice in place.
-`index_bytes()` includes the index and any retained slice capacity.
+let text = "red\ngreen\nblue\n";
+let mut doc = Document::new(text, text);
+let dirty = doc.replace_ranges(&[(10..14, "sky"), (0..3, "rose")]).unwrap();
+assert_eq!(doc.current(), "rose\ngreen\nsky\n");
+assert_eq!(dirty.new, 0..3);
+```
 
-Editing a single changed row or undoing it skips realignment when
-everything else matches the baseline. Splitting or rejoining an owned
-row can reuse its string. When all
-changes form one insertion, edits inside it preserve every baseline
-match and can resize it directly. Large changes can require substantial
-realignment or rebuilding the edit index.
-Distant alignments remain stable, so repeated text may align differently
-from a fresh comparison. Call `rebuild` to discard those historical choices.
+The whole batch is checked before writing. Overlaps, reversed or out-of-order
+ranges, out-of-bounds offsets and split UTF-8 characters leave the document
+unchanged. Touching ranges are valid. Inserts at the same offset appear in
+reverse order, just as they would with successive `replace_range` calls.
 
 ## Highlight changes within lines
+
+Choose how much to highlight. A scalar comparison marks just the changed
+digit. Passing a syntax highlighter's token ranges marks the whole number.
 
 ```rust
 use lipan_diff::{Granularity, inline, inline_tokens};
 
-let a = "let π = 3.14;";
-let b = "let π = 3.15;";
-let scalar = inline(a, b, Granularity::Scalars);
-assert_eq!(&b[scalar[0].new.clone()], "5");
+let before = "let π = 3.14;";
+let after = "let π = 3.15;";
+let digit = inline(before, after, Granularity::Scalars);
+assert_eq!(&after[digit[0].new.clone()], "5");
 
-// A syntax highlighter can supply ordered, non-overlapping token ranges.
-// Passing the number as a single token highlights the entire literal.
-let numbers = std::iter::once(9..13);
-let spans = inline_tokens(a, b, numbers.clone(), numbers)?;
-assert_eq!(&b[spans[0].new.clone()], "3.15");
-# Ok::<(), lipan_diff::TokenError>(())
+let number = std::iter::once(9..13);
+let spans = inline_tokens(before, after, number.clone(), number).unwrap();
+assert_eq!(&after[spans[0].new.clone()], "3.15");
 ```
 
-All intraline ranges are UTF-8 byte offsets. The code tokenizer groups
-identifiers and separates punctuation. Choose `Words` to group by whitespace,
-or enable the optional `graphemes` feature and select `Granularity::Graphemes`
-to keep user-perceived characters such as emoji sequences together.
+`Granularity::Code` groups identifiers and separates punctuation. `Words`
+splits runs at whitespace boundaries. Enable the optional `graphemes` feature
+to keep emoji sequences and other user-perceived characters together.
 
-## Create unified patches
+## Documentation
 
-```rust
-use lipan_diff::Unified;
-let patch = Unified::new("a\nb\n", "a\nc\n")
-    .labels("a/main.rs", "b/main.rs")?
-    .context(1);
-assert!(patch.to_string().contains("@@ -1,2 +1,2 @@"));
-# Ok::<(), lipan_diff::InvalidLabel>(())
-```
-
-Format the patch with `write!` to stream it into a file. Unified patches split
-on LF, keep CR bytes and mark missing final newlines. Header labels are
-verbatim display names. Use trusted paths when applying generated patches.
-For context-free patches Git needs `git apply --unidiff-zero`.
-
-See [benchmark results](https://github.com/tui-lipan/lipan-diff/blob/main/BENCHMARKS.md)
-for full comparisons, incremental updates and allocation measurements.
+- [Editing and alignment](https://github.com/tui-lipan/lipan-diff/blob/main/docs/working-copies.md) covers storage, redraws and repeated lines.
+- [Performance experiments](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/README.md) records accepted and rejected optimizations.
+- [Contributing](https://github.com/tui-lipan/lipan-diff/blob/main/CONTRIBUTING.md) explains the test suite and editing fuzzers.
 
 ## License
 
-Available under MIT or Apache-2.0 at your option.
+Use lipan-diff under either the [MIT license](https://github.com/tui-lipan/lipan-diff/blob/main/LICENSE-MIT)
+or the [Apache License 2.0](https://github.com/tui-lipan/lipan-diff/blob/main/LICENSE-APACHE).

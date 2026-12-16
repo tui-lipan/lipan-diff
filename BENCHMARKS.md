@@ -3,6 +3,51 @@
 See the [experiment index](docs/performance/README.md) for prior decisions,
 rejected approaches and open questions.
 
+## Which numbers apply to your application?
+
+| Workload | What the clock includes | Results |
+|---|---|---|
+| Compare two files | Start from text in memory and visit every output line | [Eight engines](#full-file-comparisons) |
+| Edit a working copy | Apply an edit and read changes relative to a saved file | [Snapshot and range updates](docs/performance/2026-12-16-editing.md) |
+| Scroll a large diff | Query a window after thousands of scattered edits | [Viewport reads](docs/performance/2026-12-16-relative-edits.md) |
+| Apply a transaction | Update the text and query a simulated viewport | [Single edits and batches](docs/performance/2026-12-16-batch.md) |
+| Shrink a large paste | Track the bytes held by a live document over repeated edits | [Retention tests](docs/performance/2026-12-16-hardening.md) |
+
+## Full-file comparisons
+
+Across 45 revisions of real files, the median speedup over the fastest
+alternative on each file was **1.59×**. Ten generated pairs are reported
+separately because they emphasize patterns such as isolated substitutions.
+The following table compares each engine with lipan-diff on the same pair.
+A ratio of 2× means that engine took twice as long.
+
+| Engine and algorithm | 45 real revisions | 10 generated pairs |
+|---|---:|---:|
+| lipan-diff `d334345` | 1.00× | 1.00× |
+| imara-diff 0.2.0 Histogram | 1.69× | 36.67× |
+| imara-diff 0.2.0 Myers | 1.94× | 8.36× |
+| Git 2.56.1 Myers | 2.41× | 7.93× |
+| Git 2.56.1 minimal | 2.41× | 7.88× |
+| Git 2.56.1 histogram | 2.57× | 48.86× |
+| Git 2.56.1 patience | 2.41× | 8.44× |
+| similar 3.3.0 | 6.23× | 15.57× |
+
+For each input, take the median of the eight process medians in the
+[raw measurements](docs/performance/data/2026-12-16-wide-engines.csv).
+Divide each engine's time by lipan-diff's time on that input, then take
+the median of those ratios across the column. For the 1.59× figure, use
+the lowest competing time on each input before taking that median.
+
+This Linux x86-64 run used an Intel Core Ultra 5 338H and Rust 1.96.1.
+It includes rebuilding imara's token index for each pair and calling
+Git's xdiff library directly. Startup, file loading and terminal rendering
+are outside the timing. The corpus helped tune the algorithm. The
+[study](docs/performance/2026-12-16-multiword.md) also checks edit lengths,
+hunk placement and peak memory. See [Compare with Git](#compare-with-git)
+to repeat all 55 comparisons.
+
+## Run the Rust benchmarks
+
 Run the separate comparison package on an idle machine with a release build.
 
 ```sh
