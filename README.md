@@ -51,10 +51,15 @@ choose trusted paths if someone will apply the patch.
 
 ## Performance
 
-**Comparing two files.** On 45 real file revisions, the median speedup over the
-fastest alternative for each file was **1.59×**. Here are four of those comparisons,
-including the closest result. Times are median microseconds per comparison, lower
-is faster.
+**Comparing two files.** In the [latest eight-engine run](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-21-alignment.md),
+lipan-diff had the lowest median time on **100 of 100 pairs**. The median
+speedup over the fastest alternative per file was **2.07×**. All scripts
+replayed correctly. These files helped tune the library. Results cover
+fresh comparisons on one Linux x86-64 machine.
+
+The [earlier study](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-16-multiword.md#results)
+at revision `d334345` measured 45 real file revisions on a different CPU.
+Here are four results from that run, in median microseconds per comparison.
 
 | File | lipan-diff | imara Histogram | imara Myers | Git Myers | similar |
 |---|---:|---:|---:|---:|---:|
@@ -65,15 +70,9 @@ is faster.
 
 ![The terminal renderer comparison took 116 microseconds with lipan-diff and 189 to 1,280 microseconds with the four other engines shown.](https://raw.githubusercontent.com/tui-lipan/lipan-diff/7e896022c3fb51f1b279b3fa302cf4c88fd1b8c6/docs/figures/performance.svg)
 
-The [eight-engine study](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-16-multiword.md#results) measured
-revision `d334345` on Linux x86-64. Each engine started from text in memory and
-visited every output line. Git ran through its xdiff library. File I/O, process
-startup and rendering were excluded. These files helped tune the algorithm.
-
-On [45 unseen CPython and curl pairs](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-21-unseen.md),
-lipan-diff was fastest on 41, with a median speedup of **1.69×** over the
-fastest alternative per file. The largest losses were CPython’s generated
-Unicode data and `configure` script. All eight engines replayed every pair.
+In both studies each engine started from text in memory and visited every
+output line. Git ran through its xdiff library. File I/O, process startup
+and rendering were excluded.
 
 **Editing a file.** A recorded Svelte transaction changed whitespace in 50 places.
 Grouping the changes let the editor realign the affected rows once. The figures

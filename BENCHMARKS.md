@@ -15,6 +15,15 @@ rejected approaches and open questions.
 
 ## Full-file comparisons
 
+The [100-pair study](docs/performance/2026-12-21-alignment.md) combines
+both corpora below. lipan-diff had the lowest median on every pair and
+a median speedup of **2.07×** over the fastest alternative per file.
+A separate paired run measured **1.17×** over `d511f95`. Peak heap
+grew on 52 inputs. See the [reproduction commands](docs/performance/2026-12-21-alignment.md#reproduction)
+for timings, replay and memory checks.
+
+### Original development corpus
+
 Across 45 revisions of real files, the median speedup over the fastest
 alternative on each file was **1.59×**. Ten generated pairs are reported
 separately because they emphasize patterns such as isolated substitutions.
