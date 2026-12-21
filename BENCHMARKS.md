@@ -46,6 +46,15 @@ are outside the timing. The corpus helped tune the algorithm. The
 hunk placement and peak memory. See [Compare with Git](#compare-with-git)
 to repeat all 55 comparisons.
 
+### Unseen revisions
+
+On [45 pinned CPython and curl pairs](docs/performance/2026-12-21-unseen.md),
+lipan-diff won 41 comparisons and lost four. Its median speedup over
+the fastest alternative per file was 1.69×. Two generated files
+accounted for 60% of its summed time. All scripts replayed correctly.
+Use the [reproduction commands](docs/performance/2026-12-21-unseen.md#reproduction)
+to run just this corpus or audit the checked-in CSV.
+
 ## Run the Rust benchmarks
 
 Run the separate comparison package on an idle machine with a release build.
@@ -193,12 +202,10 @@ The [eight-engine study](docs/performance/2026-12-16-engines.md) uses
 [Git 2.56.1](https://github.com/git/git/tree/03b41523c576f26ad34085378717a0c1b287470f)
 in a separate C executable. No Git code is linked into the Rust project.
 The optional Linux run needs Python 3.10+, Git 2.56.1, a C compiler,
-GNU make and zlib development headers. Set FRAMEWORK to a tui-lipan
-checkout with the four revisions in [real framework revisions](#real-framework-revisions).
-From the lipan-diff repository root run
+GNU make and zlib development headers. Build the two executables from
+the lipan-diff repository root.
 
 ```bash
-export FRAMEWORK=../tui-lipan
 work=$(mktemp -d)
 git clone --depth 1 --branch v2.56.1 https://github.com/git/git.git "$work/git"
 make -C "$work/git" -j4 CFLAGS=-O3 NO_GETTEXT=YesPlease NO_CURL=YesPlease \
@@ -206,6 +213,15 @@ make -C "$work/git" -j4 CFLAGS=-O3 NO_GETTEXT=YesPlease NO_CURL=YesPlease \
 cc -Wall -Wextra -Werror -O3 -I"$work/git" benchmarks/xdiff.c \
   "$work/git/libgit.a" -lz -lpthread -o "$work/xdiff"
 cargo build --manifest-path benchmarks/Cargo.toml --release --locked
+```
+
+For the [unseen corpus](docs/performance/2026-12-21-unseen.md#reproduction)
+continue with the CPython and curl commands there. For the original
+comparison, set FRAMEWORK to a tui-lipan checkout with the four
+revisions in [real framework revisions](#real-framework-revisions).
+
+```bash
+export FRAMEWORK=../tui-lipan
 taskset -c 11 python3 benchmarks/compare.py \
   benchmarks/target/release/diff-comparison "$work/xdiff" "$FRAMEWORK" \
   > "$work/engines.csv"

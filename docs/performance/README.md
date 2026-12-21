@@ -17,6 +17,7 @@ decision, evidence and conditions for trying an idea again. Use the
 | Short, dense remainders | Adopted a bit-parallel LCS trace | [Alignment and memory](2026-12-16-shared-index.md#paired-results) |
 | Extended eight-engine run | Lowest median on 35 of 35 inputs, one practical tie | [Results and limits](2026-12-16-shared-index.md#eight-engines) |
 | Multiword alignment and supported anchors | Closed all five length gaps and two more on the extended corpus | [55 inputs and trade-offs](2026-12-16-multiword.md) |
+| Unseen CPython and curl revisions | Fastest on 41 of 45 pairs, four scripts above minimum length | [All losses and replay checks](2026-12-21-unseen.md) |
 | Repeated editing sessions | Share offsets and reuse untouched pieces when byte ranges are known | [Range edits, full snapshots and retained imara](2026-12-16-editing.md) |
 | Thousands of scattered changes | Keep relative line and byte counts in a balanced piece tree | [Rewrites, newline shifts, saves and live memory](2026-12-16-piece-tree.md) |
 | Line shifts and viewport queries | Store relative line counts for long histories and preserve eager full reads | [Read frequency, timing and memory](2026-12-16-relative-edits.md) |
@@ -38,9 +39,10 @@ decision, evidence and conditions for trying an idea again. Use the
    simulated reads. Capture viewport sizes and full reads per frame
    from an editor. Include promotion, switching costs and time spent
    copying the remaining text when a large deletion releases storage.
-4. **Do the rankings transfer?** Freeze new revision pairs outside the
-   current Git and tui-lipan corpus before tuning. Include small files,
-   generated code, repeated text, CRLF and missing final newlines. Repeat on ARM and Windows.
+4. **Do the rankings transfer across hosts?** Repeat the
+   [CPython and curl comparison](2026-12-21-unseen.md) on ARM and Windows.
+   Investigate the two large generated-file losses and freeze fresh
+   inputs before assessing any tuning on unseen revisions.
 
 ## Recording a result
 

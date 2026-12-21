@@ -111,18 +111,33 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rust", type=Path)
     parser.add_argument("xdiff", type=Path)
-    parser.add_argument("framework", type=Path)
+    corpus = parser.add_mutually_exclusive_group(required=True)
+    corpus.add_argument("framework", type=Path, nargs="?")
+    corpus.add_argument("--unseen", type=Path, nargs=2, metavar=("CPYTHON", "CURL"),
+                        help="run only the frozen CPython and curl pairs")
     parser.add_argument("--git-history", type=Path,
                         help="include 20 more revisions using a Git checkout with v2.55.0 and v2.56.1")
     parser.add_argument("--validation", action="store_true",
                         help="include 20 further file pairs alongside --git-history")
     args = parser.parse_args()
+    if args.unseen and args.git_history:
+        parser.error("--git-history requires the framework corpus")
     if args.validation and not args.git_history:
         parser.error("--validation requires --git-history")
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(["case", "round", "position", "engine", "median_us", "changed_lines"])
     with tempfile.TemporaryDirectory() as tmp:
-        cases = inputs(Path(tmp).resolve() / "cases", args.rust, args.framework, args.git_history, args.validation)
+        directory = Path(tmp).resolve() / "cases"
+        if args.unseen:
+            from unseen import pairs
+
+            directory.mkdir()
+            cases = []
+            for name, repo, revisions in pairs(*args.unseen):
+                extract(directory, repo, name, revisions)
+                cases.append(directory / f"{name}.old")
+        else:
+            cases = inputs(directory, args.rust, args.framework, args.git_history, args.validation)
         for old in cases:
             new = old.with_suffix(".new")
             expected = {e: git_changes(e, old, new) for e in ENGINES if e.startswith("git-")}

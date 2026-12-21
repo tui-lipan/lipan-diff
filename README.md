@@ -70,6 +70,11 @@ revision `d334345` on Linux x86-64. Each engine started from text in memory and
 visited every output line. Git ran through its xdiff library. File I/O, process
 startup and rendering were excluded. These files helped tune the algorithm.
 
+On [45 unseen CPython and curl pairs](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-21-unseen.md),
+lipan-diff was fastest on 41, with a median speedup of **1.69×** over the
+fastest alternative per file. The largest losses were CPython’s generated
+Unicode data and `configure` script. All eight engines replayed every pair.
+
 **Editing a file.** A recorded Svelte transaction changed whitespace in 50 places.
 Grouping the changes let the editor realign the affected rows once. The figures
 include a simulated 40-row viewport read.
