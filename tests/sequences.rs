@@ -373,6 +373,26 @@ fn asymmetric_index_keeps_original_coordinates_across_reordered_runs() {
 }
 
 #[test]
+fn overlapping_repeated_blocks_reuse_the_first_occurrence() {
+    // Following the first match soon reads IDs copied earlier in the
+    // same run. A repeated separator also occurs twice within the block.
+    let mut a = vec!["removed\n"; 160];
+    let mut b = vec!["added\n"; 160];
+    for i in 0..96 {
+        a.extend(["x\n", "}\n", "y\n", "}\n"]);
+        if i == 31 || i == 68 {
+            b.push("changed\n");
+        }
+        b.extend(["x\n", "}\n", "y\n", "}\n"]);
+    }
+    a.push("old\n");
+    b.push("new\n");
+    let expected = distance(&a, &b);
+    assert_eq!(line_distance(&a, &b), expected);
+    assert_eq!(line_distance(&b, &a), expected);
+}
+
+#[test]
 fn short_dense_matches_fill_two_words_in_both_orientations() {
     // The unique marker competes with a longer sequence of repeats.
     // Even when the original gap exceeds the search budget, pruning

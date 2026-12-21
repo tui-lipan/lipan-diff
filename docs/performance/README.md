@@ -19,7 +19,7 @@ decision, evidence and conditions for trying an idea again. Use the
 | Multiword alignment and supported anchors | Closed all five length gaps and two more on the extended corpus | [55 inputs and trade-offs](2026-12-16-multiword.md) |
 | Unseen CPython and curl revisions | Fastest on 41 of 45 pairs, four scripts above minimum length | [All losses and replay checks](2026-12-21-unseen.md) |
 | Reusing matching rows and widening bounded traces | Fastest on all 100 development pairs, four shorter scripts | [Timing, replay and peak heap](2026-12-21-alignment.md) |
-| Native full-file comparisons | 596 wins across six runners before reducing temporary allocations | [Platform results and follow-up](2026-12-21-native.md) |
+| Native full-file comparisons | 596 wins across six runners, then 599 after reducing allocations | [Platform results and follow-up](2026-12-21-native.md) |
 | Repeated editing sessions | Share offsets and reuse untouched pieces when byte ranges are known | [Range edits, full snapshots and retained imara](2026-12-16-editing.md) |
 | Thousands of scattered changes | Keep relative line and byte counts in a balanced piece tree | [Rewrites, newline shifts, saves and live memory](2026-12-16-piece-tree.md) |
 | Line shifts and viewport queries | Store relative line counts for long histories and preserve eager full reads | [Read frequency, timing and memory](2026-12-16-relative-edits.md) |

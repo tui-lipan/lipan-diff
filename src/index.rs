@@ -170,13 +170,23 @@ pub(super) fn indexed(
     let mut ids = Vec::with_capacity(b.len());
     let mut seen = vec![Occurrence::RightOnly; b.len()];
     let mut distinct = true;
-    for (j, &token) in b.iter().enumerate() {
-        let id = lookup(&mut table, b, token, j as u32)?;
+    while ids.len() < b.len() {
+        let j = ids.len();
+        let id = lookup(&mut table, b, b[j], j as u32)?;
+        ids.push(id);
         if id != j as u32 {
             seen[id as usize] = Occurrence::RightRepeated;
             distinct = false;
+            // A repeated row can start an entire repeated block. Reuse
+            // previously assigned IDs while the following rows agree.
+            let mut next = id as usize + 1;
+            while ids.len() < b.len() && b[ids.len()] == b[next] {
+                let repeated = ids[next];
+                seen[repeated as usize] = Occurrence::RightRepeated;
+                ids.push(repeated);
+                next += 1;
+            }
         }
-        ids.push(id);
     }
     if distinct && a.len() == b.len() {
         let offset = lookup(&mut table, b, a[0], NONE)?;
