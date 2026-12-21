@@ -22,6 +22,44 @@ A separate paired run measured **1.17×** over `d511f95`. Peak heap
 grew on 52 inputs. See the [reproduction commands](docs/performance/2026-12-21-alignment.md#reproduction)
 for timings, replay and memory checks.
 
+### Native comparison workflow
+
+Run [Compare diff engines](.github/workflows/performance.yml) from Actions.
+It also runs on pushes to `bench/**` that touch the workflow, benchmarks,
+library source or root Cargo files. Linux, macOS and Windows each run the
+same 100 pairs on x64 and Arm64. Compare engines **within** a runner.
+Investigate close results on an idle machine before making a speed claim.
+
+To run one host locally, use Python 3.10+, Git, Rust 1.96.1 and a native C
+compiler (`cc` or a Visual Studio Developer Command Prompt with `cl`).
+Choose a new directory for the results.
+
+```sh
+python3 -B benchmarks/performance.py /tmp/lipan-results
+```
+
+The script fetches pinned Git, tui-lipan, CPython and curl commits into a
+temporary directory. It compiles Git 2.56.1's six xdiff comparison sources
+with a [small host header](benchmarks/compat/git-compat-util.h) and the system
+allocator. It checks Git's edit counts against the [CLI-verified study](docs/performance/data/2026-12-21-alignment-engines.csv).
+Each engine replays both files. An independent LCS calculation checks that
+lipan-diff still reaches the minimum on this corpus. Timing losses are
+reported in the job summary and never fail a run.
+
+Each runner publishes three files.
+
+* `timings.csv` contains 6,400 process medians, rotating all eight engines
+  through every position. Each median covers 25 samples. To reduce timer
+  noise, inputs under 4,096 combined bytes use 32 calls per sample in all
+  engines. Times are per call in microseconds.
+* `cases.csv` gives the median per pair for lipan-diff and its fastest
+  competitor, their ratio, edit counts and lipan-diff's peak heap in bytes.
+  A separate instrumented process measures one warm call above its starting
+  live allocations and checks that usage returns to baseline. This excludes
+  the inputs and stack. `peak_alloc` counts both buffers during reallocation.
+* `host.txt` records the OS, processor information when available, runner
+  image version, commit and Rust toolchain.
+
 ### Original development corpus
 
 Across 45 revisions of real files, the median speedup over the fastest

@@ -6,40 +6,8 @@ from collections import defaultdict
 from statistics import median, quantiles
 import subprocess
 
-from compare import ENGINES
+from compare import ENGINES, distance, measurements
 from unseen import pairs
-
-
-def distance(old, new):
-    # All selected blobs use LF or CRLF. Keep terminators in the line identity.
-    a, b = old.splitlines(keepends=True), new.splitlines(keepends=True)
-    masks = defaultdict(int)
-    for i, line in enumerate(a):
-        masks[line] |= 1 << i
-    # Bit i marks an increase in LCS length at column i of this DP row.
-    row = 0
-    for line in b:
-        matches = row | masks.get(line, 0)
-        row = matches & ~(matches - ((row << 1) | 1))
-    return len(a) + len(b) - 2 * row.bit_count()
-
-
-def measurements(source):
-    samples = defaultdict(list)
-    for row in csv.DictReader(source):
-        samples[row["case"], row["engine"]].append(row)
-
-    results = {}
-    indices = list(range(len(ENGINES)))
-    for key, rows in samples.items():
-        for field in ("round", "position"):
-            if sorted(int(r[field]) for r in rows) != indices:
-                raise ValueError(f"incomplete {field} rotation for {key}")
-        counts = {int(r["changed_lines"]) for r in rows}
-        if len(counts) != 1:
-            raise ValueError(f"inconsistent edit count for {key}")
-        results[key] = median(float(r["median_us"]) for r in rows), counts.pop()
-    return results
 
 
 def main():

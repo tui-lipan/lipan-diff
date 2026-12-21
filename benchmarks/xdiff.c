@@ -1,6 +1,11 @@
 // Standalone benchmark for an external Git checkout. Never linked into Rust.
 #include <limits.h>
+#ifdef _WIN32
+#include <windows.h>
+typedef struct unused_regex regex_t;
+#else
 #include <regex.h>
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -56,10 +61,20 @@ static int emit(void *data, mmbuffer_t *parts, int n)
 
 static int64_t now(void)
 {
+#ifdef _WIN32
+    static LARGE_INTEGER frequency;
+    LARGE_INTEGER ticks;
+    if ((!frequency.QuadPart && !QueryPerformanceFrequency(&frequency)) ||
+        !QueryPerformanceCounter(&ticks))
+        exit(1);
+    return ticks.QuadPart / frequency.QuadPart * 1000000000 +
+           ticks.QuadPart % frequency.QuadPart * 1000000000 / frequency.QuadPart;
+#else
     struct timespec time;
     if (clock_gettime(CLOCK_MONOTONIC, &time))
         exit(1);
     return (int64_t)time.tv_sec * 1000000000 + time.tv_nsec;
+#endif
 }
 
 static int by_time(const void *a, const void *b)
@@ -87,27 +102,30 @@ int main(int argc, char **argv)
     if (a.size == b.size && !memcmp(a.ptr, b.ptr, a.size))
         return 2;
     xdemitconf_t config = {.ctxlen = a.size + b.size, .flags = XDL_EMIT_NO_HUNK_HDR};
+    int batch = a.size + b.size < 4096 ? 32 : 1;
     int64_t samples[25];
     long changes = 0;
     for (int i = -2; i < 25; ++i) {
-        struct replay r = {a, b, 0, i == -2};
-        xdemitcb_t cb = {.priv = &r, .out_line = emit};
         int64_t start = now();
-        if (xdl_diff(&a, &b, &params, &config, &cb))
-            return 1;
-        int64_t elapsed = now() - start;
-        if (r.verify) {
-            if (r.old.size || r.new.size)
+        for (int j = 0; j < (i < 0 ? 1 : batch); ++j) {
+            struct replay r = {a, b, 0, i == -2};
+            xdemitcb_t cb = {.priv = &r, .out_line = emit};
+            if (xdl_diff(&a, &b, &params, &config, &cb))
+                return 1;
+            if (r.verify) {
+                if (r.old.size || r.new.size)
+                    abort();
+                changes = r.changes;
+            } else if (r.changes != changes) {
                 abort();
-            changes = r.changes;
-        } else if (r.changes != changes) {
-            abort();
+            }
         }
+        int64_t elapsed = now() - start;
         if (i >= 0)
             samples[i] = elapsed;
     }
     qsort(samples, 25, sizeof(*samples), by_time);
-    printf("%s %.2f us median %ld changes\n", argv[1], samples[12] / 1000., changes);
+    printf("%s %.2f us median %ld changes\n", argv[1], samples[12] / (1000. * batch), changes);
     free(a.ptr);
     free(b.ptr);
     return 0;
