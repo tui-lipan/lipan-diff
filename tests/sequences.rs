@@ -354,6 +354,25 @@ fn unique_anchors_project_duplicate_gaps_to_original_rows() {
 }
 
 #[test]
+fn asymmetric_index_keeps_original_coordinates_across_reordered_runs() {
+    // The shorter side fits a table half the size. Both directions must
+    // project the unique anchors and repeated rows back onto the inputs.
+    let labels: Vec<_> = (0..160).map(|i| format!("item {i}\n")).collect();
+    let mut a = vec!["old\n"; 10];
+    let mut b = vec!["added\n"; 320];
+    for line in &labels {
+        a.extend([line.as_str(), "}\n"]);
+        b.extend([line.as_str(), "}\n"]);
+    }
+    b[320 + 80..320 + 88].rotate_left(4);
+    b.push("tail\n");
+    a.push("end\n");
+    let expected = distance(&a, &b);
+    assert_eq!(line_distance(&a, &b), expected);
+    assert_eq!(line_distance(&b, &a), expected);
+}
+
+#[test]
 fn short_dense_matches_fill_two_words_in_both_orientations() {
     // The unique marker competes with a longer sequence of repeats.
     // Even when the original gap exceeds the search budget, pruning

@@ -5,12 +5,16 @@ use crate::{Change, Edit, align};
 pub fn lines(text: &str) -> Vec<&str> {
     // Reserve for typical source rows but cap the estimate for long lines.
     let mut out = Vec::with_capacity((text.len() / 16).min(4096));
+    push_lines(text, &mut out);
+    out
+}
+
+fn push_lines<'a>(text: &'a str, out: &mut Vec<&'a str>) {
     if has_lone_cr(text) {
         each_mixed(text, |line| out.push(line));
     } else {
         each_lf::<true>(text, |line| out.push(line));
     }
-    out
 }
 
 // Each LF contributes one high bit. Masking the high bits before adding
@@ -161,8 +165,24 @@ pub fn compare_lines<'a>(old: &'a str, new: &'a str, mut emit: impl FnMut(Change
             emit(Change::Delete, c.old);
             emit(Change::Insert, c.new);
         }
-    } else {
+    } else if a.len() + b.len() > 128 * 1024 {
+        // Grow large tables independently so that a resize of the
+        // second table never has to move the first one.
         compare(&lines(a), &lines(b), &mut emit);
+    } else {
+        // Share the reservation across both sides. A short row on one
+        // side can then use space left by a longer row on the other.
+        let estimate = (a.len() + b.len()) / 24;
+        let mut rows = Vec::with_capacity(estimate);
+        push_lines(a, &mut rows);
+        let split = rows.len();
+        if split > estimate {
+            // Dense lines exhausted the entire reservation on one side.
+            compare(&rows, &lines(b), &mut emit);
+        } else {
+            push_lines(b, &mut rows);
+            compare(&rows[..split], &rows[split..], &mut emit);
+        }
     }
     if tail != 0 {
         equal(&old[old.len() - tail..], &mut emit);
@@ -376,7 +396,9 @@ fn substitutions<'a>(mut a: &'a str, mut b: &'a str) -> Option<Vec<Replacement<'
         };
         let x = end(a);
         let y = end(b);
-        if x == start || y == start {
+        // Differing first bytes already rule out an equal line after
+        // this replacement. Bail before allocating a speculative entry.
+        if x == start || y == start || a.as_bytes().get(x) != b.as_bytes().get(y) {
             return None;
         }
         changes.push(Replacement {

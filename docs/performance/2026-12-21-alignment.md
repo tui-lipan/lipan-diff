@@ -14,6 +14,8 @@ Both corpora informed tuning. Ten cases are synthetic, some share
 templates and ten of the curl pairs change only one line. Expect
 different results for other files, machines or incremental updates.
 
+See the [six-platform follow-up](2026-12-21-native.md) for native runner results.
+
 ## Timing and script lengths
 
 Each ratio divides the comparison time by the new lipan-diff time
