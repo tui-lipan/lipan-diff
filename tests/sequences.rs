@@ -393,6 +393,34 @@ fn overlapping_repeated_blocks_reuse_the_first_occurrence() {
 }
 
 #[test]
+fn sparse_repeated_gaps_replay_at_and_beyond_the_short_path_limit() {
+    // All tokens survive filtering and both ends differ. Each shifted
+    // separator costs one deletion and one insertion. At four shifts and
+    // 24 extra separators the shortest path uses all 32 edit bits.
+    let rows: Vec<_> = (0..320).map(|i| format!("row {i}\n")).collect();
+    for (shifts, extra) in [(4, 24), (5, 24), (4, 25)] {
+        let mut a = Vec::new();
+        let mut b = Vec::new();
+        for (i, row) in rows.iter().enumerate() {
+            let moved = i % 64 == 0 && i / 64 < shifts;
+            if moved {
+                a.push("}\n");
+            }
+            a.push(row.as_str());
+            b.push(row.as_str());
+            if moved {
+                b.push("}\n");
+            }
+        }
+        b.extend(std::iter::repeat_n("}\n", extra));
+        let expected = distance(&a, &b);
+        assert_eq!(expected, 2 * shifts + extra);
+        assert_eq!(line_distance(&a, &b), expected);
+        assert_eq!(line_distance(&b, &a), expected);
+    }
+}
+
+#[test]
 fn short_dense_matches_fill_two_words_in_both_orientations() {
     // The unique marker competes with a longer sequence of repeats.
     // Even when the original gap exceeds the search budget, pruning

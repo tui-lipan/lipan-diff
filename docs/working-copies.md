@@ -74,9 +74,10 @@ Unique matches use a longest increasing subsequence. For repeated tokens,
 the solver can align gaps of up to 2,048 tokens per side exactly.
 The largest trace uses 512 KiB for rows and up to 512 KiB plus 256 bytes
 for masks. Smaller gaps use fewer words per row and repeated tokens
-share masks. The solver can also use short edit frontiers or choose
-unique anchors supported by surrounding matches. Hunk placement can change, and the complete comparison can
-still be nonminimal. Use `minimal_edits` when a shortest script is required.
+share masks. For sparse gaps, the solver can keep up to 32 edit directions
+on the stack before falling back to recursive splitting. It can also choose
+unique anchors supported by surrounding matches. Hunk placement can change,
+and the complete comparison can still be nonminimal. Use `minimal_edits` when a shortest script is required.
 
 ## Patch boundaries
 

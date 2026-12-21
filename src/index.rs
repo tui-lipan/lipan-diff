@@ -361,8 +361,68 @@ fn gap(
     }
 }
 
-// Convert edit ranges back to the unchanged pairs used by the index.
+// Look for a near-subsequence before splitting a large gap recursively.
+// A frontier entry holds the furthest short-side position and one bit
+// per edit (one deletes, zero inserts). At most 32 edits fit in the path.
+fn short_path(short: &[u32], long: &[u32]) -> Option<(u32, usize)> {
+    const DELETES: usize = 4;
+    const INSERTS: usize = u32::BITS as usize - DELETES;
+    let delta = long.len() - short.len();
+    if delta + DELETES > INSERTS {
+        return None;
+    }
+
+    // Before overwriting column i, it holds the previous deletion
+    // count. Column i-1 already includes the current deletion count.
+    let mut front = [(0usize, 0u32); INSERTS + 1];
+    for d in 0..=DELETES {
+        for i in 0..=delta + DELETES {
+            let (mut x, path) = if d == 0 && i == 0 {
+                (0, 0)
+            } else if d != 0 && (i == 0 || front[i].0 >= front[i - 1].0) {
+                (front[i].0 + 1, (front[i].1 << 1) | 1)
+            } else {
+                (front[i - 1].0, front[i - 1].1 << 1)
+            };
+            let mut y = x + i - d;
+            while x < short.len() && y < long.len() && short[x] == long[y] {
+                x += 1;
+                y += 1;
+            }
+            front[i] = (x, path);
+            // Any solution needs delta more insertions than deletions.
+            // The first complete path therefore has minimum length.
+            if x == short.len() && y == long.len() {
+                return Some((path, d + i));
+            }
+        }
+    }
+    None
+}
+
+// Replay the greedy equal runs only once the entire path is known.
+// A failed search leaves the callback untouched for the general solver.
 fn fallback(x: &[u32], y: &[u32], mut emit: impl FnMut(usize, usize)) {
+    let swap = x.len() > y.len();
+    let (short, long) = if swap { (y, x) } else { (x, y) };
+    if let Some((path, len)) = short_path(short, long) {
+        let (mut u, mut v) = (0, 0);
+        for bit in (0..len).rev() {
+            while u < x.len() && v < y.len() && x[u] == y[v] {
+                emit(u, v);
+                u += 1;
+                v += 1;
+            }
+            if (path & (1 << bit) != 0) != swap {
+                u += 1;
+            } else {
+                v += 1;
+            }
+        }
+        // The caller already removed the common suffix.
+        debug_assert_eq!((u, v), (x.len(), y.len()));
+        return;
+    }
     let (mut u, mut v) = (0, 0);
     align::run(x, y, false, |e| {
         while u < e.old.start {
