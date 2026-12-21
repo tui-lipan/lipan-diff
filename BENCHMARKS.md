@@ -24,8 +24,8 @@ for timings, replay and memory checks.
 
 ### Native comparison workflow
 
-The [first six-runner study](docs/performance/2026-12-21-native.md)
-records the platform results and the four losses that informed further tuning.
+The [six-runner study](docs/performance/2026-12-21-native.md) records
+all 600 comparisons at `ec16be5` and the earlier losses that informed tuning.
 
 Run [Compare diff engines](.github/workflows/performance.yml) from Actions.
 It also runs on pushes to `bench/**` that touch the workflow, benchmarks,

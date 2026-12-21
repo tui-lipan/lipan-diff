@@ -51,11 +51,13 @@ choose trusted paths if someone will apply the patch.
 
 ## Performance
 
-**Comparing two files.** In the [latest eight-engine run](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-21-alignment.md),
-lipan-diff had the lowest median time on **100 of 100 pairs**. The median
-speedup over the fastest alternative per file was **2.07×**. All scripts
-replayed correctly. These files helped tune the library. Results cover
-fresh comparisons on one Linux x86-64 machine.
+**Comparing two files.** In the [six-platform run](https://github.com/tui-lipan/lipan-diff/actions/runs/50879778525)
+at `ec16be5`, lipan-diff had the lowest median time on **100 of 100 pairs**
+on each Linux, macOS and Windows runner, covering x64 and Arm64.
+The median speedup over the fastest of seven alternatives per file and
+runner was **1.76×**. All scripts replayed correctly. These files helped
+tune the library, and close results can vary with runner load. See the
+[measurements and limitations](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-21-native.md).
 
 The [earlier study](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-16-multiword.md#results)
 at revision `d334345` measured 45 real file revisions on a different CPU.
