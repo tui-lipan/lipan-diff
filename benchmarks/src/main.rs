@@ -15,7 +15,7 @@ use std::time::Instant;
 #[global_allocator]
 static ALLOC: &stats_alloc::StatsAlloc<std::alloc::System> = &stats_alloc::INSTRUMENTED_SYSTEM;
 
-fn measure(label: &str, mut work: impl FnMut() -> usize) -> usize {
+fn measure(label: &str, batch: usize, mut work: impl FnMut() -> usize) -> usize {
     let changes = black_box(work());
     #[cfg(feature = "stats_alloc")]
     {
@@ -30,22 +30,26 @@ fn measure(label: &str, mut work: impl FnMut() -> usize) -> usize {
     let mut samples = [0u128; 25];
     for ns in &mut samples {
         let now = Instant::now();
-        black_box(work());
+        for _ in 0..batch {
+            black_box(work());
+        }
         *ns = now.elapsed().as_nanos();
     }
     samples.sort_unstable();
     println!(
         "{label:25} {:9.2} us median  {changes:6} changes",
-        samples[12] as f64 / 1000.
+        samples[12] as f64 / (1000. * batch as f64)
     );
     changes
 }
 
 fn sample(name: &str, a: &str, b: &str, engines: &[&str]) {
     println!("{name}: {} -> {} bytes", a.len(), b.len());
+    // Match xdiff.c and amortize coarse clocks for sub-microsecond calls.
+    let batch = if a.len() + b.len() < 4096 { 32 } else { 1 };
     for &engine in engines {
         let expected = verify(engine, a, b);
-        let measured = measure(engine, || {
+        let measured = measure(engine, batch, || {
             let mut count = 0;
             visit(engine, a, b, |kind, text| {
                 black_box(text);
@@ -96,7 +100,7 @@ fn main() {
     let edit: Arc<str> = base.replace("item_10000 ", "fixed_10000 ").into();
     let mut doc = Document::new(baseline.clone(), baseline.clone());
     let mut changed = false;
-    measure("lipan-diff update", || {
+    measure("lipan-diff update", 1, || {
         changed = !changed;
         let source = if changed {
             edit.clone()

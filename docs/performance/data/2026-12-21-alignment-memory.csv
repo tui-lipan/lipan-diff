@@ -1,0 +1,101 @@
+case,before_bytes,after_bytes
+clinic-_collectionsmodule.c.h,30343,29895
+clinic-_opcode.c.h,37180,43026
+clinic-_testclinic.c.h,222141,222141
+clinic-_winapi.c.h,153498,166730
+clinic-posixmodule.c.h,878841,878841
+crlf-README.md,13300,19798
+crlf-test1387,4192,4304
+crlf-test1388,4064,4080
+crlf-test1700,0,0
+crlf-test31,368,208
+eof-ReadMe.rtf,6544,8248
+eof-_decimal.vcxproj.filters,6806,10870
+eof-build.bat,10240,11280
+eof-msi.props,21992,28918
+eof-peg_api.c,2784,3182
+generated-configure,5045032,3110775
+generated-pycore_unicodeobject_generated.h,197451,197451
+generated-topics.py,1385193,1385193
+generated-unicodedata_db.h,1050264,594099
+generated-unicodetype_db.h,459759,459759
+library-cookie.c,111844,139044
+library-gtls.c,160312,187368
+library-libssh2.c,237032,237032
+library-multi.c,318191,318191
+library-setopt.c,287982,668923
+objects-dictobject.c,445428,462828
+objects-frameobject.c,153379,163459
+objects-listobject.c,310957,310957
+objects-typeobject.c,890195,890195
+objects-unicodeobject.c,1007944,1007944
+repeated-test_asyncgen.py,107780,128948
+repeated-test_copy.py,52998,77238
+repeated-test_getpath.py,1024,1104
+repeated-test_patma.py,163840,131072
+repeated-test_syntax.py,198105,195561
+small-curl_rtmp.c,0,0
+small-curl_sha512_256.c,0,0
+small-file.c,0,0
+small-headers.c,0,0
+small-krb5_sspi.c,0,0
+tiny-curl_free.md,0,0
+tiny-curl_url_cleanup.md,0,0
+tiny-curl_version.md,0,0
+tiny-libcurl.md,0,0
+tiny-tls13-ciphers.md,0,0
+128 replacements,12288,9216
+129 replacements,18480,18432
+200 separated edits,21888,21888
+256 insertions and 256 deletions,217525,217525
+512 replacements,49152,36864
+MyFirstContribution.adoc,49023,70895
+all changed,163840,163840
+base64,11952,16490
+extra-branch.c,88765,112989
+extra-differential_tests.rs,82020,122484
+extra-gc.c,116599,134711
+extra-git-branch.adoc,24591,34207
+extra-git-history.adoc,12513,17361
+extra-git-refs.adoc,8532,10992
+extra-gitprotocol-v2.adoc,24920,35672
+extra-matching.rs,98145,111953
+extra-mod.rs,392381,392381
+extra-odb.c,104826,95658
+extra-promisor-remote.c,81733,90629
+extra-render.rs,115332,153300
+extra-run_tests.rs,1293750,1293750
+extra-sendemail.adoc,12299,14123
+extra-source-loose.c,76967,77303
+extra-t5550-http-fetch-dumb.sh,19575,25063
+extra-t5702-protocol-v2.sh,108543,143567
+extra-t5710-promisor-remote-capability.sh,20084,33316
+extra-t9001-send-email.sh,196483,196483
+extra-t9902-completion.sh,106387,136467
+fast-import.c,347052,347052
+git-format-patch.adoc,57850,84810
+git-interpret-trailers.adoc,27717,39509
+git-send-email.adoc,50507,75083
+image,465324,465324
+input_coordinator.rs,162599,195367
+insert validation in 512 handlers,262144,262144
+mod.rs,109330,138031
+move first 256 lines to end,184880,184880
+object-file.c,115306,136874
+packfile.c,219428,212660
+promisor.adoc,7450,10522
+provided_path,21906,27933
+render,1889,2209
+replay.rs,65950,88606
+screen.rs,696006,696006
+setup.c,226902,226902
+single edit,0,0
+source-files.c,55428,64630
+t3200-branch.sh,156727,178423
+t4014-format-patch.sh,197708,197708
+t6030-bisect-porcelain.sh,102819,121395
+t6600-test-reach.sh,78734,82654
+t7900-maintenance.sh,111925,144277
+terminal,120788,184756
+terminal_damage_tests.rs,321298,321298
+variable-width replacements,20880,18432

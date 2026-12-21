@@ -69,7 +69,8 @@ the fastest other engine to lipan-diff was 1.59×. The closest case
 was `git-interpret-trailers.adoc` at 17.64 µs versus 19.53 µs for
 imara Histogram. These results cover fresh full-text comparisons on
 one machine. Retained interners, other architectures and interactive
-editing are separate workloads.
+editing are separate workloads. The [unseen corpus study](2026-12-21-unseen.md)
+found four losses on 45 CPython and curl pairs.
 
 ## Experiments to remember
 

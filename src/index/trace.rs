@@ -4,18 +4,21 @@ use crate::align;
 
 #[derive(Default)]
 pub(super) struct Trace {
-    slots: Vec<u8>,
-    masks: Vec<u128>,
-    rows: Vec<u128>,
-    matches: Vec<(u8, u16)>,
+    slots: Vec<u16>,
+    masks: Vec<u64>,
+    rows: Vec<u64>,
+    matches: Vec<(u16, u16)>,
 }
 
 impl Trace {
+    pub(super) fn small(n: usize, m: usize) -> bool {
+        n.min(m) <= 256 && Self::fits(n, m)
+    }
+
     pub(super) fn fits(n: usize, m: usize) -> bool {
-        // One word for up to 1,024 rows or two for up to 512. The largest
-        // short-side index is 255, so slots and stored columns fit in u8.
-        let (short, long) = (n.min(m), n.max(m));
-        (short <= 128 && long <= 1024) || (short <= 256 && long <= 512)
+        // At most 32 words per row and 2,048 rows. Both coordinates
+        // fit in u16. Only distinct IDs need masks.
+        n.max(m) <= 2048
     }
 
     pub(super) fn align(
@@ -44,10 +47,14 @@ impl Trace {
             }
         } else {
             self.slots.resize(domain, 0);
-            if short.len() <= 128 {
-                bit_matches::<1>(short, long, self, pair);
-            } else {
-                bit_matches::<2>(short, long, self, pair);
+            match short.len().div_ceil(64) {
+                1 => bit_matches::<1>(short, long, self, pair),
+                2 => bit_matches::<2>(short, long, self, pair),
+                3..=4 => bit_matches::<4>(short, long, self, pair),
+                5..=8 => bit_matches::<8>(short, long, self, pair),
+                9..=16 => bit_matches::<16>(short, long, self, pair),
+                17..=24 => bit_matches::<24>(short, long, self, pair),
+                _ => bit_matches::<32>(short, long, self, pair),
             }
         }
     }
@@ -69,28 +76,28 @@ fn bit_matches<const N: usize>(
         rows,
         matches,
     } = scratch;
+    // Slot zero gives an empty mask to every ID absent on the short side.
+    let mut used = 1;
+    for &id in short {
+        let entry = &mut slot[id as usize];
+        if *entry == 0 {
+            *entry = used;
+            used += 1;
+        }
+    }
     masks.clear();
-    masks.reserve_exact(short.len() * N);
-    masks.resize(short.len() * N, 0);
+    masks.reserve_exact(used as usize * N);
+    masks.resize(used as usize * N, 0);
     let (masks, _) = masks.as_chunks_mut::<N>();
-    // A token's last column names its mask. An ID absent from this gap
-    // can still have a slot from an earlier gap, so check the ID on read.
     for (i, &id) in short.iter().enumerate() {
-        slot[id as usize] = i as u8;
+        masks[slot[id as usize] as usize][i / 64] |= 1 << (i % 64);
     }
-    for (i, &id) in short.iter().enumerate() {
-        masks[slot[id as usize] as usize][i / 128] |= 1 << (i % 128);
-    }
-    let mut state = [u128::MAX; N];
+    let mut state = [u64::MAX; N];
     rows.clear();
     rows.reserve_exact(long.len() * N);
     for &id in long {
         let index = slot[id as usize] as usize;
-        let mask = if short.get(index) == Some(&id) {
-            masks[index]
-        } else {
-            [0; N]
-        };
+        let mask = &masks[index];
         let mut carry = false;
         for k in 0..N {
             let hits = state[k] & mask[k];
@@ -106,16 +113,17 @@ fn bit_matches<const N: usize>(
     matches.clear();
     matches.reserve_exact(short.len());
     for (j, row) in rows.as_chunks::<N>().0.iter().enumerate().rev() {
+        let id = long[j];
         while limit > 0 {
-            let k = (limit - 1) / 128;
-            let active = !row[k] & (u128::MAX >> (127 - (limit - 1) % 128));
+            let k = (limit - 1) / 64;
+            let active = !row[k] & (u64::MAX >> (63 - (limit - 1) % 64));
             if active == 0 {
-                limit = k * 128;
+                limit = k * 64;
                 continue;
             }
-            let i = k * 128 + 127 - active.leading_zeros() as usize;
-            if short[i] == long[j] {
-                matches.push((i as u8, j as u16));
+            let i = k * 64 + 63 - active.leading_zeros() as usize;
+            if short[i] == id {
+                matches.push((i as u16, j as u16));
                 limit = i;
             }
             break;
@@ -123,6 +131,9 @@ fn bit_matches<const N: usize>(
         if limit == 0 {
             break;
         }
+    }
+    for &id in short {
+        slot[id as usize] = 0;
     }
     for &(i, j) in matches.iter().rev() {
         emit(i as usize, j as usize);

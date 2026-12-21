@@ -71,11 +71,13 @@ For larger shifts and mixed edits, both comparison functions can build a
 single index of the changed middle. They check matches by content, skip
 tokens absent from the other side and align the remaining positions.
 Unique matches use a longest increasing subsequence. For repeated tokens,
-the solver can align gaps of up to 128 by 1,024 or 256 by 512 tokens
-exactly in either orientation, using at most 16 KiB for the traceback
-rows. Larger regions can use unique anchors supported by surrounding
-matches. Hunk placement can change, and the complete comparison can
-still be nonminimal. Use `minimal_edits` when a shortest script is required.
+the solver can align gaps of up to 2,048 tokens per side exactly.
+The largest trace uses 512 KiB for rows and up to 512 KiB plus 256 bytes
+for masks. Smaller gaps use fewer words per row and repeated tokens
+share masks. For sparse gaps, the solver can keep up to 32 edit directions
+on the stack before falling back to recursive splitting. It can also choose
+unique anchors supported by surrounding matches. Hunk placement can change,
+and the complete comparison can still be nonminimal. Use `minimal_edits` when a shortest script is required.
 
 ## Patch boundaries
 

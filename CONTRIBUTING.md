@@ -35,6 +35,8 @@ command to replay it. Turn a minimized failure into a regression test.
 ## Measurements
 
 Use [the benchmark guide](BENCHMARKS.md) for performance changes.
+The [native comparison workflow](BENCHMARKS.md#native-comparison-workflow)
+checks all 100 file pairs on six hosted runners.
 Check the [experiment index](docs/performance/README.md) before tuning and
 follow its recording guide for new evidence.
 

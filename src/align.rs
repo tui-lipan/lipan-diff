@@ -128,7 +128,7 @@ impl<T: Eq + Hash, F: FnMut(Edit)> Solver<T, F> {
         if let Some(index) = self.index.take().filter(|_| shorter >= 16) {
             // The number of diagonal steps is quadratic in the radius.
             // Keep this first attempt linear in the shorter input.
-            let radius = (shorter.isqrt() / 4).clamp(8, budget);
+            let radius = (shorter.isqrt() / 4).clamp(4, budget);
             point = midpoint(a, b, &mut self.fronts, radius);
             if point.is_none()
                 && index(a, b, budget, &mut |e| {
@@ -225,10 +225,15 @@ fn midpoint<T: Eq>(
     let width = (2 * center + 1) as usize;
     // Every layer reads only its predecessor's diagonals. Reuse storage
     // without clearing the whole wavefront for each recursive split.
-    if storage.len() < 2 * width {
-        storage.resize(2 * width, -1);
-    }
-    let used = &mut storage[..2 * width];
+    let mut local = [-1; 2 * (2 * 8 + 3)];
+    let used = if 2 * width <= local.len() {
+        &mut local[..2 * width]
+    } else {
+        if storage.len() < 2 * width {
+            storage.resize(2 * width, -1);
+        }
+        &mut storage[..2 * width]
+    };
     let (front, back) = used.split_at_mut(width);
     front[center as usize + 1] = 0;
     back[center as usize + 1] = 0;

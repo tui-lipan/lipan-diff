@@ -258,8 +258,10 @@ fn line_boundaries_across_word_and_block_edges() {
                 }
             })
             .collect();
-        let text = format!("{block}é\n\n尾");
-        assert_eq!(lines(&text), text.split_inclusive('\n').collect::<Vec<_>>());
+        for repeat in [1, 4] {
+            let text = format!("{}é\n\n尾", block.repeat(repeat));
+            assert_eq!(lines(&text), text.split_inclusive('\n').collect::<Vec<_>>());
+        }
     }
     for pad in 0..=128 {
         let prefix = "a".repeat(pad);
@@ -298,9 +300,7 @@ fn rotations_preserve_the_longer_run_and_recheck_repeated_rows() {
 }
 
 #[test]
-fn sampled_fingerprint_collisions_preserve_both_streams() {
-    // All variation is outside the sampled bytes. Exercise both a chain
-    // of collisions and a probe overflow followed by the general solver.
+fn narrow_changes_in_long_generated_rows_preserve_both_streams() {
     let rows: Vec<_> = (0..80)
         .map(|i| format!("{}{:03}{}\n", "x".repeat(20), i, "z".repeat(70)))
         .collect();
@@ -354,7 +354,74 @@ fn unique_anchors_project_duplicate_gaps_to_original_rows() {
 }
 
 #[test]
-fn short_dense_matches_use_the_full_word_in_both_orientations() {
+fn asymmetric_index_keeps_original_coordinates_across_reordered_runs() {
+    // The shorter side fits a table half the size. Both directions must
+    // project the unique anchors and repeated rows back onto the inputs.
+    let labels: Vec<_> = (0..160).map(|i| format!("item {i}\n")).collect();
+    let mut a = vec!["old\n"; 10];
+    let mut b = vec!["added\n"; 320];
+    for line in &labels {
+        a.extend([line.as_str(), "}\n"]);
+        b.extend([line.as_str(), "}\n"]);
+    }
+    b[320 + 80..320 + 88].rotate_left(4);
+    b.push("tail\n");
+    a.push("end\n");
+    let expected = distance(&a, &b);
+    assert_eq!(line_distance(&a, &b), expected);
+    assert_eq!(line_distance(&b, &a), expected);
+}
+
+#[test]
+fn overlapping_repeated_blocks_reuse_the_first_occurrence() {
+    // Following the first match soon reads IDs copied earlier in the
+    // same run. A repeated separator also occurs twice within the block.
+    let mut a = vec!["removed\n"; 160];
+    let mut b = vec!["added\n"; 160];
+    for i in 0..96 {
+        a.extend(["x\n", "}\n", "y\n", "}\n"]);
+        if i == 31 || i == 68 {
+            b.push("changed\n");
+        }
+        b.extend(["x\n", "}\n", "y\n", "}\n"]);
+    }
+    a.push("old\n");
+    b.push("new\n");
+    let expected = distance(&a, &b);
+    assert_eq!(line_distance(&a, &b), expected);
+    assert_eq!(line_distance(&b, &a), expected);
+}
+
+#[test]
+fn sparse_repeated_gaps_replay_at_and_beyond_the_short_path_limit() {
+    // All tokens survive filtering and both ends differ. Each shifted
+    // separator costs one deletion and one insertion. At four shifts and
+    // 24 extra separators the shortest path uses all 32 edit bits.
+    let rows: Vec<_> = (0..320).map(|i| format!("row {i}\n")).collect();
+    for (shifts, extra) in [(4, 24), (5, 24), (4, 25)] {
+        let mut a = Vec::new();
+        let mut b = Vec::new();
+        for (i, row) in rows.iter().enumerate() {
+            let moved = i % 64 == 0 && i / 64 < shifts;
+            if moved {
+                a.push("}\n");
+            }
+            a.push(row.as_str());
+            b.push(row.as_str());
+            if moved {
+                b.push("}\n");
+            }
+        }
+        b.extend(std::iter::repeat_n("}\n", extra));
+        let expected = distance(&a, &b);
+        assert_eq!(expected, 2 * shifts + extra);
+        assert_eq!(line_distance(&a, &b), expected);
+        assert_eq!(line_distance(&b, &a), expected);
+    }
+}
+
+#[test]
+fn short_dense_matches_fill_two_words_in_both_orientations() {
     // The unique marker competes with a longer sequence of repeats.
     // Even when the original gap exceeds the search budget, pruning
     // leaves exactly 128 eligible rows on the short side.
@@ -398,8 +465,8 @@ fn repeated_gaps_share_scratch_without_pinning_isolated_markers() {
         rows.push("divider\n");
         rows.extend(["context\n"; 32]);
     }
-    // x remains in the first gap's slot table but is absent on the
-    // short side of the second gap. Its slot now belongs to another ID.
+    // x had a slot in the first gap but is absent on the short side
+    // of the second gap. Its old slot now belongs to another ID.
     a.push("B\n");
     a.extend(["é\n"; 149]);
     b.push("x\r\n");
@@ -409,4 +476,46 @@ fn repeated_gaps_share_scratch_without_pinning_isolated_markers() {
     assert_eq!(expected, 280 + 5);
     assert_eq!(line_distance(&a, &b), expected);
     assert_eq!(line_distance(&b, &a), expected);
+}
+
+#[test]
+fn distant_unique_run_does_not_displace_a_longer_repeated_match() {
+    let labels: Vec<_> = (0..32).map(|i| format!("label {i}\n")).collect();
+    for width in [257, 512, 513, 1024, 1025, 1536, 1537, 2048] {
+        let repeats = vec!["body\n"; width - labels.len()];
+        let mut a = vec!["removed\n"; 160];
+        a.extend(labels.iter().map(String::as_str));
+        a.extend_from_slice(&repeats);
+        let mut b = repeats;
+        b.extend(labels.iter().map(String::as_str));
+        b.extend(["added\n"; 160]);
+
+        // No subsequence can contain both a label and a body line.
+        let expected = 2 * (160 + labels.len());
+        assert_eq!(line_distance(&a, &b), expected, "width {width}");
+        assert_eq!(line_distance(&b, &a), expected, "width {width} reversed");
+    }
+}
+
+#[test]
+fn wide_dense_gaps_match_independent_distance_with_asymmetric_edges() {
+    let mut seed = 43_u32;
+    let mut rows = |n: usize| {
+        let pool = ["a\n", "b\n", "雪\r\n", "é\n", "c\n", "d\n", "}\n"];
+        (0..n)
+            .map(|_| {
+                seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                pool[(seed >> 16) as usize % pool.len()]
+            })
+            .collect::<Vec<_>>()
+    };
+    for (n, m) in [(321, 445), (651, 807), (1099, 1309), (1597, 1789)] {
+        let mut a = vec!["deleted\n"; 160];
+        a.extend(rows(n));
+        let mut b = rows(m);
+        b.extend(["added\n"; 160]);
+        let expected = distance(&a, &b);
+        assert_eq!(line_distance(&a, &b), expected);
+        assert_eq!(line_distance(&b, &a), expected);
+    }
 }

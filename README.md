@@ -51,10 +51,17 @@ choose trusted paths if someone will apply the patch.
 
 ## Performance
 
-**Comparing two files.** On 45 real file revisions, the median speedup over the
-fastest alternative for each file was **1.59×**. Here are four of those comparisons,
-including the closest result. Times are median microseconds per comparison, lower
-is faster.
+**Comparing two files.** In the [six-platform run](https://github.com/tui-lipan/lipan-diff/actions/runs/50879778525)
+at `ec16be5`, lipan-diff had the lowest median time on **100 of 100 pairs**
+on each Linux, macOS and Windows runner, covering x64 and Arm64.
+The median speedup over the fastest of seven alternatives per file and
+runner was **1.76×**. All scripts replayed correctly. These files helped
+tune the library, and close results can vary with runner load. See the
+[measurements and limitations](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-21-native.md).
+
+The [earlier study](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-16-multiword.md#results)
+at revision `d334345` measured 45 real file revisions on a different CPU.
+Here are four results from that run, in median microseconds per comparison.
 
 | File | lipan-diff | imara Histogram | imara Myers | Git Myers | similar |
 |---|---:|---:|---:|---:|---:|
@@ -65,10 +72,9 @@ is faster.
 
 ![The terminal renderer comparison took 116 microseconds with lipan-diff and 189 to 1,280 microseconds with the four other engines shown.](https://raw.githubusercontent.com/tui-lipan/lipan-diff/7e896022c3fb51f1b279b3fa302cf4c88fd1b8c6/docs/figures/performance.svg)
 
-The [eight-engine study](https://github.com/tui-lipan/lipan-diff/blob/main/docs/performance/2026-12-16-multiword.md#results) measured
-revision `d334345` on Linux x86-64. Each engine started from text in memory and
-visited every output line. Git ran through its xdiff library. File I/O, process
-startup and rendering were excluded. These files helped tune the algorithm.
+In both studies each engine started from text in memory and visited every
+output line. Git ran through its xdiff library. File I/O, process startup
+and rendering were excluded.
 
 **Editing a file.** A recorded Svelte transaction changed whitespace in 50 places.
 Grouping the changes let the editor realign the affected rows once. The figures
